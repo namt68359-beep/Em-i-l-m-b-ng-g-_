@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Em đi làm bằng gì?</title>
+<meta name="claude:search" content="An interactive Vietnamese lesson app for foreign learners about transport: animated flashcards, grammar, listening, word-order and fill-in exercises, a reading text and open questions. Silent animated films of taxi, ferry, bus and motorbike-taxi situations have optional Vietnamese subtitles, highlighted new words, clocks and prices, full-screen mode and retelling prompts. Every exercise gives the answer, an English translation and an explanation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom, lively but tidy, like a good picture-book textbook.
+   IDEA: a Vietnamese street at rush hour: taxis, buses, xe ôm, ferries crossing a river.
+   PICTURE: moving SVG scenes (hero street, flashcard scenes, story player) built from one set of vehicle drawings.
+   COLOUR and TYPE: taxi yellow dominant, river teal support, lantern red accent; Be Vietnam Pro throughout.
+   LAYOUT: hero band, sticky tab row, one section at a time, content up to 1100px, stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#14171c);--card:light-dark(#ffffff,#1e232a);--ink:light-dark(#1d232b,#eef1f4);--mut:light-dark(#5d6670,#a8b1bb);--line:light-dark(#eadfca,#323a44);--y:#f6c431;--ydeep:light-dark(#8a6500,#f6c431);--teal:light-dark(#0e7c86,#4cc3cc);--red:light-dark(#c8372d,#ff7b6e);--ok:light-dark(#1d7a3e,#6fd897);--okbg:light-dark(#e9f7ee,#18301f);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdeceb,#3a1c1c);--soft:light-dark(#fff3cf,#2a2a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.brand{font-size:13px;color:var(--mut);letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<style>
+.hero{background:var(--y);color:#1d232b;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:28px;padding-bottom:0}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero .sub{font-size:18px;font-weight:500;margin-top:6px}
+.hero .brand{color:#5a4600;margin-top:4px}
+.street{display:block;width:100%;height:auto;margin-top:10px}
+.drive{animation:drive linear infinite}
+@keyframes drive{from{transform:translateX(-260px)}to{transform:translateX(1260px)}}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <h1>Em đi làm bằng gì?</h1>
+   <div class="sub">How do you go to work? · Phương tiện giao thông – Transportation</div>
+   <div class="brand">Learn Vietnamese with Hà</div>
+  </div>
+ </div>
+ <svg class="street" id="heroSvg" viewBox="0 0 1000 170" preserveAspectRatio="xMidYMax slice" aria-label="Vehicles driving along a street"></svg>
+</header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:thin}
+.tabs button{flex:none;border:0;background:transparent;padding:10px 14px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs button small{display:block;font-weight:500;font-size:12px;opacity:.8}
+section.view{display:none;padding:28px 0 56px}
+section.view.on{display:block}
+.vh{margin-bottom:18px}
+.vh h2{font-size:clamp(26px,3.4vw,34px)}
+.vh p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.score{display:inline-block;margin-top:10px;font-weight:700;background:var(--soft);padding:4px 12px;border-radius:999px;font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.btn{border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:9px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.ico{display:inline-flex;align-items:center;gap:6px}
+.ico svg{width:18px;height:18px}
+</style>
+<nav class="tabs" aria-label="Lesson sections"><div class="wrap" role="tablist" id="tabs"></div></nav>
+
+<main class="wrap">
+
+<section class="view" id="v-words">
+ <div class="vh"><h2>Từ mới · New words</h2><p>Watch each vehicle move, press <b>Listen</b> to hear the word, and open <b>Meaning</b> for the English and an example sentence. Turn on “Hide Vietnamese” to test yourself.</p>
+ <label class="tog"><input type="checkbox" id="hideVi"> Hide Vietnamese</label></div>
+ <div class="cards" id="cards"></div>
+ <h3 style="margin:34px 0 12px;font-size:22px">Từ hữu ích · Useful words</h3>
+ <div class="box"><table class="wl" id="useful"></table></div>
+</section>
+
+<section class="view" id="v-grammar">
+ <div class="vh"><h2>Ngữ pháp · Grammar</h2><p>Four patterns you need to talk about transport, distance, time and price.</p></div>
+ <div class="gram" id="gram"></div>
+</section>
+
+<section class="view" id="v-practice">
+ <div class="vh"><h2>Luyện tập · Practice</h2><p>Choose an answer and press <b>Check</b>. You will see the correct answer, the English translation and an explanation.</p></div>
+ <div class="sub-tabs" id="ptabs"></div>
+ <div id="pbody"></div>
+</section>
+
+<section class="view" id="v-stories">
+ <div class="vh"><h2>Tình huống · Situations</h2><p>Pick a vehicle and a level. Watch the short silent film with Vietnamese subtitles (you can turn them off), then retell the story and do the exercises.</p></div>
+ <div class="picker" id="picker"></div>
+ <div id="stage"></div>
+</section>
+
+<section class="view" id="v-reading">
+ <div class="vh"><h2>Bài đọc · Reading</h2><p>Three texts from easier to harder: Bài A, Bài B, Bài C. Tap any dotted word to see its meaning, then answer the questions.</p></div>
+ <div id="reading"></div>
+</section>
+
+<section class="view" id="v-talk">
+ <div class="vh"><h2>Nói và viết · Speaking and writing</h2><p>Answer with your own information. Press <b>Check</b> to compare with a sample answer, its translation and an explanation.</p></div>
+ <div id="talk"></div>
+</section>
+
+</main>
+<footer class="wrap" style="padding-bottom:30px"><div class="brand">Learn Vietnamese with Hà</div></footer>
+
+<style>
+.tog{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;min-height:44px}
+.tog input{width:20px;height:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card svg{display:block;width:100%;height:auto}
+.card .cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .w{font-size:22px;font-weight:700}
+.hide .card .w{filter:blur(7px)}
+.card .row{display:flex;gap:8px;flex-wrap:wrap}
+.card .mean{display:none;font-size:15px;border-top:1px dashed var(--line);padding-top:8px}
+.card.open .mean{display:block}
+.mean .en{font-weight:600;color:var(--teal)}
+.mean i{color:var(--mut)}
+.wl{width:100%;border-collapse:collapse}
+.wl td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.wl td:first-child{font-weight:700;width:40%}
+.wl tr:last-child td{border-bottom:0}
+.gram{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
+.g h3{font-size:20px;margin-bottom:10px}
+.formula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 12px}
+.formula span{padding:6px 10px;border-radius:8px;background:var(--soft);font-weight:600;font-size:15px}
+.formula span.k{background:var(--y);color:#1d232b}
+.formula span.q{background:var(--teal);color:#fff}
+.ex{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
+.ex div{flex:1}.ex b{display:block}.ex i{color:var(--mut);font-size:15px}
+.note{font-size:15px;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:10px}
+.say{flex:none;border:0;background:var(--soft);border-radius:50%;width:38px;height:38px;display:inline-grid;place-items:center}
+.say svg{width:18px;height:18px}
+</style>
+
+<style>
+.sub-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.sub-tabs button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px}
+.sub-tabs button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.qlist{display:grid;gap:16px}
+.q .qn{font-size:13px;font-weight:700;color:var(--mut)}
+.q .qt{font-size:19px;font-weight:600;margin:4px 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;text-align:left;min-height:48px;font-size:16px}
+.opt[aria-pressed=true]{border-color:var(--teal);background:light-dark(#e6f5f6,#173336)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.pic{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px}
+.opt.pic svg{width:100%;max-width:170px;height:auto}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px;display:none}
+.fb.on{display:block}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.no{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb h4{margin:0 0 6px;font-size:16px}
+.fb .full{font-size:17px;font-weight:700}
+.fb .tr{color:var(--teal);font-weight:600}
+.fb p{margin:6px 0 0}
+.fb .lab{font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border-radius:12px}
+.chips.ans{border:2px dashed var(--line);background:var(--bg)}
+.chip{border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;text-align:left}
+.chip.line{width:100%;font-weight:500}
+.chip.line b{font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin:6px 0}
+textarea{width:100%;min-height:76px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.passage{font-size:19px;line-height:1.75}
+.passage .en{display:none;font-size:16px;color:var(--teal);line-height:1.6;margin-top:10px}
+.passage.tr .en{display:block}
+</style>
+
+<style>
+.picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:22px}
+.pk{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px 12px}
+.pk.on{border-color:var(--ink)}
+.pk svg{width:100%;height:auto;display:block}
+.pk h3{font-size:19px;margin:4px 0 8px}
+.pk h3 small{font-size:14px;color:var(--mut);font-weight:500}
+.pk .row{display:flex;gap:8px}
+.pk .row button{flex:1}
+.pk button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.player{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ph{padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border-bottom:1px solid var(--line)}
+.ph h3{font-size:22px}
+.ph .lv{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--y);color:#1d232b}
+.ph .lv.hard{background:var(--red);color:#fff}
+.scene{display:block;width:100%;height:auto;background:#bfe6ff}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ctl .grow{flex:1}
+.prog{height:6px;background:var(--line)}
+.prog i{display:block;height:100%;background:var(--teal);width:0}
+.now{padding:14px 16px;min-height:96px;display:flex;gap:12px;align-items:flex-start}
+.now .who{font-size:13px;font-weight:700;color:var(--mut)}
+.now .vi{font-size:clamp(19px,2.4vw,24px);font-weight:700;line-height:1.3}
+.now .en{color:var(--teal);font-weight:500;margin-top:2px}
+.noen .en{display:none}
+.trans{max-height:260px;overflow:auto;padding:0 16px 14px;border-top:1px solid var(--line)}
+.trans summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.tl{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line);cursor:pointer}
+.tl.cur{background:var(--soft);border-radius:8px}
+.tl .who{font-weight:700;min-width:80px;font-size:14px}
+.tl .en{font-size:14px}
+.ex-h{font-size:22px;margin:30px 0 12px}
+.gw{border-bottom:2px dotted var(--teal);cursor:pointer;border-radius:3px}.gw:hover,.gw.on{background:var(--soft)}
+.rbox{position:relative}
+.gpop{position:absolute;z-index:3;display:flex;gap:10px;align-items:center;background:var(--ink);color:var(--bg);padding:10px 8px 10px 12px;border-radius:12px;max-width:min(340px,92%);box-shadow:0 8px 24px rgba(0,0,0,.25);line-height:1.3}
+.gpop[hidden]{display:none}.gpop b{display:block;font-size:20px}.gpop span{font-size:15px}
+.gpx{border:0;background:transparent;color:inherit;font-size:24px;min-width:40px;min-height:40px}
+.rtabs button{text-align:left}
+
+.stg{position:relative;background:var(--card)}
+.sbox{position:relative;line-height:0}
+.sbox .scene{display:block;width:100%;height:auto}
+.sub{background:#14181f;color:#fff;padding:.45em 1em;min-height:3.1em;display:flex;flex-direction:column;justify-content:center;font-size:clamp(18px,2.6vw,30px);font-weight:700;text-align:center;line-height:1.35;text-wrap:balance}
+.sub .se{display:block;font-size:.62em;font-weight:500;color:#ffd45a}
+.noen .sub .se{display:none}.nosub .sub{display:none}.novoc .vc{display:none}
+.vc{position:absolute;top:3%;right:2%;display:flex;flex-direction:column;gap:8px;align-items:flex-end;line-height:1.2;max-width:42%}
+.vw{background:#f6c431;color:#1d232b;border-radius:12px;padding:.4em .75em;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:vpop .45s ease-out;text-align:right}
+.vw b{display:block;font-size:clamp(17px,2.6vw,32px);font-weight:800}
+.vw span{font-size:clamp(12px,1.5vw,18px);font-weight:500}
+@keyframes vpop{from{transform:scale(.5);opacity:0}}
+.stg .ctl .tog{margin:0;min-height:38px;font-size:14px}
+.cnt{font-weight:700;color:var(--mut)}
+.stg:fullscreen,.stg.fs{position:fixed;inset:0;z-index:1000;background:#0b0d10;display:flex;flex-direction:column;justify-content:center}
+.stg:fullscreen .sbox,.stg.fs .sbox{width:min(100vw,calc((100vh - 240px)*16/9));margin:0 auto}
+.stg:fullscreen .ctl,.stg.fs .ctl{background:#0b0d10;color:#fff;border:0;justify-content:center}
+.stg:fullscreen .sub,.stg.fs .sub{width:min(100vw,calc((100vh - 240px)*16/9));margin:0 auto}
+.stg:fullscreen .prog,.stg.fs .prog{width:min(100vw,calc((100vh - 240px)*16/9));margin:0 auto}
+.stg:fullscreen .sub,.stg.fs .sub{font-size:clamp(24px,2.9vw,46px)}
+.stg:fullscreen .ctl .btn,.stg.fs .ctl .btn{color:#1d232b;background:#fff;border-color:#fff}.stg:fullscreen .ctl .btn.pri,.stg.fs .ctl .btn.pri{background:#f6c431;border-color:#f6c431}
+.stg:fullscreen .vw b,.stg.fs .vw b{font-size:clamp(24px,2.8vw,48px)}
+.stg:fullscreen .vw span,.stg.fs .vw span{font-size:clamp(15px,1.6vw,24px)}
+body.lock{overflow:hidden}
+.retell{margin-top:24px}.retell h3{font-size:22px}.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin:12px 0}.retell h4{margin:10px 0 8px;font-size:16px}.gq{margin:0;padding-left:22px}.gq li{margin:5px 0;font-weight:600}.gq i{font-weight:400;color:var(--mut)}.wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:14px}.model{margin-top:12px}.mv{font-size:18px;line-height:1.6;margin:0}.me{color:var(--teal)}
+@media(max-width:600px){.stg:not(.fs):not(:fullscreen) .sub{font-size:17px}.stg:not(.fs):not(:fullscreen) .vw b{font-size:15px}.stg:not(.fs):not(:fullscreen) .vw{padding:.25em .5em}}
+
+.cdrive{animation:cdrive linear infinite}
+@keyframes cdrive{from{transform:translateX(-150px)}to{transform:translateX(250px)}}
+.cloud{animation:cloud linear infinite}
+@keyframes cloud{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+.opt.pic .scene-mini{width:100%}
+</style>
+<script>
+{
+// ---------- DATA ----------
+const VOCAB=[
+ {vi:'xe máy',en:'motorbike',art:'moto',g:'road',ex:'Tôi đi làm bằng xe máy.',exEn:'I go to work by motorbike.'},
+ {vi:'xe đạp',en:'bicycle',art:'bike',g:'road',ex:'Em đi học bằng xe đạp.',exEn:'I go to school by bicycle.'},
+ {vi:'ô tô',en:'car',art:'car',g:'road',ex:'Chị ấy đi làm bằng ô tô.',exEn:'She goes to work by car.'},
+ {vi:'taxi',en:'taxi',art:'taxi',g:'road',ex:'Anh đi taxi đến sân bay.',exEn:'I take a taxi to the airport.'},
+ {vi:'xe buýt',en:'bus (city bus)',art:'bus',g:'road',ex:'Tôi đi chợ bằng xe buýt.',exEn:'I go to the market by bus.'},
+ {vi:'xe khách',en:'coach (long-distance bus)',art:'coach',g:'road',ex:'Chúng tôi đi Đà Lạt bằng xe khách.',exEn:'We go to Đà Lạt by coach.'},
+ {vi:'xe ôm',en:'motorbike taxi',art:'xeom',g:'road',ex:'Anh ấy đi xe ôm đến ga.',exEn:'He takes a motorbike taxi to the station.'},
+ {vi:'tàu hỏa / xe lửa',en:'train',art:'train',g:'rail',ex:'Tôi đi Huế bằng tàu hỏa.',exEn:'I go to Huế by train.',say:'tàu hỏa'},
+ {vi:'máy bay',en:'airplane',art:'plane',g:'sky',ex:'Anh đi Việt Nam bằng máy bay.',exEn:'I go to Vietnam by plane.'},
+ {vi:'thuyền',en:'boat',art:'boat',g:'water',ex:'Họ đi thuyền trên sông.',exEn:'They go by boat on the river.'},
+ {vi:'phà',en:'ferry',art:'ferry',g:'water',ex:'Anh đi làm bằng phà.',exEn:'I go to work by ferry.'},
+ {vi:'đi bộ',en:'to walk / on foot',art:'walk',g:'road',ex:'Nhà tôi gần chợ, tôi đi bộ đi chợ.',exEn:'My house is near the market, so I walk to the market.'}
+];
+const USEFUL=[['ga (tàu hỏa)','train station'],['bến xe','bus / coach station'],['trạm xe buýt','bus stop'],['bến phà','ferry terminal'],['sân bay','airport'],['vé','ticket'],['tài xế','driver'],['đi làm / đi học / đi chơi','go to work / to school / out'],['gần ↔ xa','near ↔ far'],['nhanh ↔ chậm','fast ↔ slow'],['mất (bao lâu)','to take (time)'],['cây số / mét','kilometre / metre'],['phút / tiếng (giờ)','minute / hour'],['khoảng','about, around']];
+
+const GRAM=[
+ {t:'1. Asking how someone travels',f:[['Chủ ngữ'],['đi + nơi / việc'],['bằng','k'],['gì?','q']],
+  ex:[['Anh đi làm bằng gì?','How do you go to work?'],['Anh đi làm bằng xe máy.','I go to work by motorbike.'],['Chị đi Việt Nam bằng gì?','How do you go to Vietnam?'],['Chị đi Việt Nam bằng máy bay.','I go to Vietnam by plane.']],
+  n:'Same meaning, different order: <b>đi + vehicle + đi + activity</b>. “Anh đi làm bằng phà” = “Anh đi phà đi làm”. With walking, say <b>đi bộ</b> (never “bằng đi bộ”): “Tôi đi bộ đi học.”'},
+ {t:'2. From … to …',f:[['Từ','k'],['A'],['đến','k'],['B']],
+  ex:[['Từ nhà đến trường','from home to school'],['Em đi từ nhà đến trường bằng xe đạp.','I go from home to school by bicycle.'],['Tôi làm việc từ 9 giờ sáng đến 5 giờ chiều.','I work from 9 a.m. to 5 p.m.']],
+  n:'<b>từ … đến …</b> works for places and for times.'},
+ {t:'3. How far? How long?',f:[['Từ A đến B'],['bao xa?','q'],['/'],['(đi …) mất'],['bao lâu?','q']],
+  ex:[['Từ Hà Nội đến Huế bao xa?','How far is it from Hanoi to Huế?'],['Khoảng 650 cây số.','About 650 kilometres.'],['Đi tàu hỏa mất bao lâu?','How long does it take by train?'],['Mất khoảng 13 tiếng.','It takes about 13 hours.']],
+  n:'<b>bao xa</b> → answer with a distance (mét, cây số). <b>bao lâu</b> → answer with time (phút, tiếng). Add <b>khoảng</b> for “about”.'},
+ {t:'4. Taking a taxi or xe ôm',f:[['Anh ơi,'],['tôi muốn đi đến','k'],['nơi'],['Bao nhiêu tiền?','q']],
+  ex:[['Anh ơi, tôi muốn đi đến hồ Hoàn Kiếm.','Excuse me, I want to go to Hoàn Kiếm Lake.'],['Bao nhiêu tiền?','How much is it?'],['Đến ngã tư thì rẽ trái nhé.','Turn left at the crossroads, please.'],['Cho tôi xuống ở đây.','Let me get off here.']],
+  n:'<b>Anh ơi / Chị ơi</b> is a polite way to call a driver or a stranger.'}
+];
+
+// option reasons: no[i] explains why option i is wrong (i != a)
+const FILL=[
+ {q:'Tôi thường đi làm bằng ___ vì công ty rất gần nhà.',o:['xe đạp','máy bay','phà','tàu hỏa'],a:0,full:'Tôi thường đi làm bằng xe đạp vì công ty rất gần nhà.',en:'I usually go to work by bicycle because the company is very close to my house.',why:'“vì công ty rất gần nhà” means the office is close. For a short trip a bicycle (xe đạp) is the natural choice.',no:{1:'Máy bay (airplane) is for long trips between cities or countries, not a short ride to a nearby office.',2:'Phà (ferry) is only for crossing a river, and the sentence mentions no river.',3:'Tàu hỏa (train) travels between cities on a railway – far too much for an office near home.'}},
+ {q:'Anh đi làm ___ gì?',o:['bằng','bao','từ','đến'],a:0,full:'Anh đi làm bằng gì?',en:'How do you go to work?',why:'“bằng gì?” asks “by what means?”. bằng + vehicle = by + vehicle.',no:{1:'“bao” needs another word: bao xa (how far), bao lâu (how long). “bao gì” is not Vietnamese.',2:'“từ” means “from” (a starting point), so “từ gì” does not ask about transport.',3:'“đến” means “to / arrive at”. It marks a destination, not a vehicle.'}},
+ {q:'Từ nhà em ___ trường bao xa?',o:['đến','bằng','bao','mấy'],a:0,full:'Từ nhà em đến trường bao xa?',en:'How far is it from your house to school?',why:'The pattern is “Từ A đến B” = from A to B.',no:{1:'“bằng” introduces a vehicle, but “trường” (school) is a place.',2:'“bao” goes with xa or lâu at the end of the question, not between the two places.',3:'“mấy” means “how many” and needs a counting word (mấy giờ, mấy cây số).'}},
+ {q:'A: Từ Hà Nội đến Huế ___?  B: Khoảng 650 cây số.',o:['bao xa','bao lâu','bằng gì','mấy giờ'],a:0,full:'Từ Hà Nội đến Huế bao xa? – Khoảng 650 cây số.',en:'How far is it from Hanoi to Huế? – About 650 kilometres.',why:'The answer is a distance (cây số = kilometre), so the question must be “bao xa?” (how far?).',no:{1:'“bao lâu” asks about time. The answer would be in hours or minutes, e.g. “khoảng 13 tiếng”.',2:'“bằng gì” asks about transport. The answer would be a vehicle, e.g. “bằng tàu hỏa”.',3:'“mấy giờ” asks for a clock time, e.g. “8 giờ sáng”.'}},
+ {q:'A: Đi xe buýt từ đây đến chợ mất ___?  B: Mất khoảng 20 phút.',o:['bao lâu','bao xa','bao nhiêu tiền','bằng gì'],a:0,full:'Đi xe buýt từ đây đến chợ mất bao lâu? – Mất khoảng 20 phút.',en:'How long does it take to get from here to the market by bus? – About 20 minutes.',why:'“20 phút” is an amount of time, so the question is “mất bao lâu?” (takes how long?).',no:{1:'“bao xa” asks for a distance; the answer would be in metres or kilometres.',2:'“bao nhiêu tiền” asks for a price; the answer would be like “7 nghìn”.',3:'The question already says “đi xe buýt”, and the answer is a time, not a vehicle.'}},
+ {q:'Hôm nay tôi đi học bằng ___ vì xe đạp của tôi bị hỏng.',o:['xe buýt','xe đạp','phà','máy bay'],a:0,full:'Hôm nay tôi đi học bằng xe buýt vì xe đạp của tôi bị hỏng.',en:'Today I go to school by bus because my bicycle is broken.',why:'The bicycle is broken (bị hỏng), so you need another way to get to school. A city bus is the normal choice.',no:{1:'The sentence says the bicycle is broken, so you cannot ride it today.',2:'Phà (ferry) crosses rivers; nothing here mentions a river.',3:'Máy bay (airplane) is for long distances, not for going to school.'}},
+ {q:'Bạn đi Đà Lạt bằng xe khách ___ tàu hỏa?',o:['hay','và','với','nhưng'],a:0,full:'Bạn đi Đà Lạt bằng xe khách hay tàu hỏa?',en:'Are you going to Đà Lạt by coach or by train?',why:'In a question that offers a choice, “or” is “hay”.',no:{1:'“và” means “and”. A choice question uses “hay”, not “và”.',2:'“với” means “with (someone)”, e.g. “đi với bạn”.',3:'“nhưng” means “but”; it joins contrasting statements, not choices.'}},
+ {q:'Từ nhà đến chợ rất ___, chỉ 500 mét. Tôi thường đi bộ.',o:['gần','xa','lâu','nhanh'],a:0,full:'Từ nhà đến chợ rất gần, chỉ 500 mét. Tôi thường đi bộ.',en:'It is very close from my house to the market, only 500 metres. I usually walk.',why:'500 metres is a short distance, so the word is “gần” (near).',no:{1:'“xa” (far) contradicts “chỉ 500 mét” (only 500 metres).',2:'“lâu” means “a long time”; it describes time, not distance.',3:'“nhanh” means “fast”; it describes speed, not distance.'}},
+ {q:'Khi trời mưa, chúng tôi thường đi làm bằng ___.',o:['ô tô','xe đạp','thuyền','máy bay'],a:0,full:'Khi trời mưa, chúng tôi thường đi làm bằng ô tô.',en:'When it rains, we usually go to work by car.',why:'“Khi trời mưa” = when it rains. In a car you stay dry, so it is the logical choice.',no:{1:'On a bicycle you get wet in the rain; the sentence describes a choice made because of the rain.',2:'A thuyền (boat) travels on water, not on the road to work.',3:'Máy bay (airplane) is for long trips, not the daily trip to work.'}},
+ {q:'Tôi ___ phà đi làm.',o:['đi','bằng','đến','từ'],a:0,full:'Tôi đi phà đi làm.',en:'I take the ferry to work.',why:'Pattern: đi + vehicle + đi + activity. “Tôi đi phà đi làm” = “Tôi đi làm bằng phà”.',no:{1:'“Tôi bằng phà” has no verb. “bằng” must come after a verb phrase: “đi làm bằng phà”.',2:'“Tôi đến phà” means “I arrive at the ferry”, not “I travel by ferry”.',3:'“Tôi từ phà” means “I from the ferry” – the sentence has no verb.'}},
+ {q:'Từ đây đến hồ Gươm chỉ 300 mét, chúng ta ___ nhé.',o:['đi bộ','đi bằng đi bộ','đi máy bay','đi phà'],a:0,full:'Từ đây đến hồ Gươm chỉ 300 mét, chúng ta đi bộ nhé.',en:'It is only 300 metres from here to Hoàn Kiếm Lake, let’s walk.',why:'300 metres is very short, so walking (đi bộ) is natural. “nhé” makes it a friendly suggestion.',no:{1:'“đi bộ” is already a verb (to walk). Vietnamese never says “bằng đi bộ”.',2:'You do not fly 300 metres – máy bay is for long distances.',3:'There is no river to cross, so a ferry makes no sense.'}}
+];
+
+const ORDER=[
+ {w:['Em','đi học','bằng','xe đạp'],end:'.',en:'I go to school by bicycle.',why:'Subject + đi + activity + bằng + vehicle. The vehicle comes last, right after “bằng”.'},
+ {w:['Chị','đi chợ','bằng','gì'],end:'?',en:'How do you go to the market?',why:'Vietnamese keeps the question word where the answer goes: “bằng gì?” sits at the end, just like “bằng xe máy”.'},
+ {w:['Từ','nhà','đến','công ty','bao xa'],end:'?',en:'How far is it from home to the company?',why:'First “Từ A đến B”, then the question “bao xa?” at the end.'},
+ {w:['Anh ấy','đi','Đà Nẵng','bằng','máy bay'],end:'.',en:'He goes to Đà Nẵng by plane.',why:'Subject + đi + place + bằng + vehicle.'},
+ {w:['Đi','tàu hỏa','mất','bao lâu'],end:'?',en:'How long does it take by train?',why:'“Đi + vehicle” is the topic, then “mất bao lâu?” (takes how long?) at the end.'},
+ {w:['Tôi','muốn','đi','đến','hồ Hoàn Kiếm'],end:'.',en:'I want to go to Hoàn Kiếm Lake.',why:'muốn (want) comes before the verb: Tôi + muốn + đi đến + place.'}
+];
+
+const READ={
+ vi:['Anh Nam làm việc ở một công ty gần nhà. Anh thường đi làm bằng xe máy vì chỉ mất 10 phút. Vào cuối tuần, anh Nam đi chợ mua đồ ăn bằng xe đạp. Chợ rất gần, chỉ khoảng 500 mét.','Mỗi năm, anh Nam về quê ở Huế hai lần. Từ Hà Nội đến Huế khoảng 650 cây số. Anh thường đi tàu hỏa vì ngồi tàu thoải mái và có thể ngắm cảnh. Đi tàu hỏa mất khoảng 13 tiếng.'],
+ en:['Nam works at a company near his house. He usually goes to work by motorbike because it only takes 10 minutes. At the weekend, Nam goes to the market by bicycle to buy food. The market is very close, only about 500 metres away.','Every year, Nam goes back to his hometown in Huế twice. From Hanoi to Huế is about 650 kilometres. He usually takes the train because it is comfortable and he can enjoy the scenery. The train takes about 13 hours.'],
+ q:[
+  {q:'Anh Nam đi làm bằng gì?',o:['xe máy','xe đạp','tàu hỏa','xe buýt'],a:0,full:'Anh Nam đi làm bằng xe máy.',en:'Nam goes to work by motorbike.',why:'The text says: “Anh thường đi làm bằng xe máy”.',no:{1:'He uses the bicycle to go to the market at the weekend, not to work.',2:'He takes the train to go home to Huế, not to work.',3:'The bus is not mentioned in the text.'}},
+  {q:'Anh Nam đi làm mất bao lâu?',o:['10 phút','500 mét','13 tiếng','30 phút'],a:0,full:'Anh Nam đi làm mất 10 phút.',en:'It takes Nam 10 minutes to get to work.',why:'“vì chỉ mất 10 phút” – it only takes 10 minutes.',no:{1:'500 mét is a distance (to the market), and the question asks about time.',2:'13 tiếng is the train trip to Huế, not the trip to work.',3:'30 phút is not in the text.'}},
+  {q:'Chợ cách nhà anh Nam bao xa?',o:['khoảng 500 mét','khoảng 10 phút','khoảng 650 cây số','khoảng 5 cây số'],a:0,full:'Chợ cách nhà anh Nam khoảng 500 mét.',en:'The market is about 500 metres from Nam’s house.',why:'“Chợ rất gần, chỉ khoảng 500 mét.” bao xa asks for a distance.',no:{1:'10 phút is a time, but “bao xa” asks for a distance.',2:'650 cây số is the distance from Hanoi to Huế.',3:'5 cây số is not in the text; the market is very close.'}},
+  {q:'Anh Nam về quê bằng gì?',o:['tàu hỏa','máy bay','xe khách','xe máy'],a:0,full:'Anh Nam về quê bằng tàu hỏa.',en:'Nam goes back to his hometown by train.',why:'“Anh thường đi tàu hỏa” in the part about going home to Huế.',no:{1:'The airplane is not mentioned in the text.',2:'The coach is not mentioned in the text.',3:'He rides his motorbike to work, not to Huế, 650 km away.'}},
+  {q:'Vì sao anh Nam thích đi tàu hỏa?',o:['Vì ngồi tàu thoải mái và có thể ngắm cảnh.','Vì tàu hỏa nhanh hơn máy bay.','Vì vé tàu rất rẻ.','Vì anh không có xe máy.'],a:0,full:'Anh Nam thích đi tàu hỏa vì ngồi tàu thoải mái và có thể ngắm cảnh.',en:'Nam likes taking the train because it is comfortable and he can enjoy the scenery.',why:'“vì” = because. The text gives exactly this reason.',no:{1:'The text never compares the train with the plane – and a train is slower.',2:'The price of the ticket is not mentioned.',3:'He does have a motorbike – he rides it to work.'}}
+ ]};
+
+const TALK=[
+ {q:'Bạn thường đi làm / đi học bằng gì?',en:'How do you usually go to work / to school?',s:'Tôi thường đi làm bằng xe máy.',sEn:'I usually go to work by motorbike.',why:'Repeat the question and put your vehicle after “bằng”: Tôi thường đi làm bằng + vehicle. If you walk, say “Tôi thường đi bộ đi làm.”',need:'veh'},
+ {q:'Từ nhà bạn đến công ty / trường bao xa?',en:'How far is it from your house to your company / school?',s:'Từ nhà tôi đến công ty khoảng 5 cây số.',sEn:'From my house to the company is about 5 kilometres.',why:'Answer “bao xa” with a distance: khoảng + number + cây số / mét.',need:'dist'},
+ {q:'Bạn đi từ nhà đến công ty / trường mất bao lâu?',en:'How long does it take you to get from home to work / school?',s:'Tôi đi xe máy mất khoảng 15 phút.',sEn:'It takes me about 15 minutes by motorbike.',why:'Answer “bao lâu” with time: mất (khoảng) + number + phút / tiếng.',need:'time'},
+ {q:'Khi đi chơi xa, bạn thích đi bằng máy bay hay tàu hỏa? Vì sao?',en:'When you travel far, do you prefer the plane or the train? Why?',s:'Tôi thích đi bằng tàu hỏa vì có thể ngắm cảnh.',sEn:'I prefer the train because I can enjoy the scenery.',why:'Choose one option from the “hay” question, then give a reason with “vì” (because).',need:'vi'},
+ {q:'Nếu không có xe máy, bạn sẽ đi làm bằng gì?',en:'If you didn’t have a motorbike, how would you go to work?',s:'Nếu không có xe máy, tôi sẽ đi làm bằng xe buýt.',sEn:'If I didn’t have a motorbike, I would go to work by bus.',why:'Nếu …, tôi sẽ … = If …, I will/would … Keep “bằng + vehicle” at the end.',need:'veh'},
+ {q:'Ở nước bạn, người ta thường đi làm bằng gì?',en:'In your country, how do people usually go to work?',s:'Ở nước tôi, người ta thường đi làm bằng tàu điện ngầm.',sEn:'In my country, people usually go to work by subway.',why:'“người ta” = people in general. New word: tàu điện ngầm = subway / metro.',need:'veh'}
+];
+
+// ---------- DRAWINGS ----------
+const NS='http://www.w3.org/2000/svg';
+const wheel=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#22262c"/><circle cx="${cx}" cy="${cy}" r="${(r*.45).toFixed(1)}" fill="#c9ced6"/>`;
+const CAR='M8 55 Q8 43 20 41 L34 39 L46 25 Q50 21 58 21 L84 21 Q92 21 96 27 L104 39 Q114 41 114 51 L114 57 Q114 61 110 61 L12 61 Q8 61 8 57Z';
+function carSym(id,color,extra=''){return `<symbol id="${id}" viewBox="0 0 120 70"><ellipse cx="60" cy="68" rx="54" ry="2.5" fill="#000" opacity=".18"/><path d="${CAR}" fill="${color}"/><path d="M10 49 H113" stroke="#000" stroke-opacity=".12" stroke-width="3"/><path d="M52 26 L47 38 L72 38 L72 26Z M76 26 L76 38 L101 38 L95 26Z" fill="#cfe9f7"/>${extra}<circle cx="88" cy="32" r="5" fill="#3b2a20"/>${wheel(32,61,9)}${wheel(92,61,9)}<rect x="107" y="44" width="7" height="5" rx="2" fill="#fff3b0"/><rect x="8" y="45" width="5" height="5" rx="1.5" fill="#e04b3b"/></symbol>`}
+function busSym(id,color,stripe,num,label=''){
+ let w='';for(const x of [14,42,70,98])w+=`<rect x="${x}" y="16" width="24" height="24" rx="3" fill="#cfe9f7"/>`;
+ return `<symbol id="${id}" viewBox="0 0 200 90"><ellipse cx="100" cy="88" rx="95" ry="2.5" fill="#000" opacity=".18"/><rect x="4" y="6" width="190" height="72" rx="12" fill="${color}"/><rect x="4" y="56" width="190" height="9" fill="${stripe}"/>${w}<rect x="140" y="16" width="24" height="56" rx="3" fill="#9fcfe6" stroke="#000" stroke-opacity=".25"/><line x1="152" y1="16" x2="152" y2="72" stroke="#000" stroke-opacity=".25"/><rect x="170" y="14" width="21" height="30" rx="4" fill="#cfe9f7"/><circle cx="182" cy="30" r="6" fill="#3b2a20"/><rect x="168" y="47" width="22" height="12" rx="2" fill="#1d232b"/><text x="179" y="56.5" font-size="9" font-weight="800" fill="#f6c431" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif">${num}</text>${label?`<text x="72" y="52" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif">${label}</text>`:''}${wheel(40,78,11)}${wheel(160,78,11)}<rect x="191" y="62" width="5" height="6" rx="2" fill="#fff3b0"/></symbol>`}
+const SYMS=[
+ carSym('v-car','#e2483d'),
+ carSym('v-taxi','#f6c431','<rect x="58" y="12" width="24" height="9" rx="2" fill="#1d232b"/><text x="70" y="19.5" font-size="6.5" font-weight="800" fill="#f6c431" text-anchor="middle" font-family="sans-serif">TAXI</text><path d="M14 46 H110" stroke="#1d232b" stroke-width="3" stroke-dasharray="4 4"/><circle cx="62" cy="32" r="5" fill="#3b2a20" class="pass" opacity="0"/>'),
+ busSym('v-bus03','#1f9e5b','#f6c431','03'),
+ busSym('v-bus30','#2c6fd1','#ffffff','30'),
+ busSym('v-coach','#ffffff','#0e7c86','29B','Hà Nội – Sa Pa'),
+ `<symbol id="v-moto" viewBox="0 0 100 70">${wheel(20,58,11)}${wheel(80,58,11)}<path d="M20 58 L38 46 L66 46 L80 58" stroke="#4a4f57" stroke-width="4" fill="none"/><path d="M32 50 Q36 38 50 39 L70 38 Q77 40 75 50Z" fill="#c8372d"/><rect x="28" y="33" width="28" height="6" rx="3" fill="#2b2b2b"/><path d="M70 40 L77 24" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M73 24 L84 22" stroke="#333" stroke-width="4" stroke-linecap="round"/><circle cx="83" cy="34" r="4" fill="#fff3b0"/><rect x="8" y="49" width="18" height="4" rx="2" fill="#9aa1aa"/></symbol>`,
+ `<symbol id="v-bike" viewBox="0 0 100 70"><g fill="none" stroke-linecap="round"><circle cx="22" cy="55" r="14" stroke="#2b2f36" stroke-width="3"/><circle cx="78" cy="55" r="14" stroke="#2b2f36" stroke-width="3"/><path d="M22 55 L46 55 L38 32 Z M38 33 L68 31 L46 55 M68 31 L78 55" stroke="#0e7c86" stroke-width="3.5"/><path d="M68 31 L65 22 L74 20" stroke="#2b2f36" stroke-width="3"/></g><rect x="31" y="27" width="15" height="4" rx="2" fill="#2b2b2b"/></symbol>`,
+ `<symbol id="v-train" viewBox="0 0 260 80"><rect x="4" y="18" width="136" height="48" rx="6" fill="#0e7c86"/><rect x="4" y="52" width="136" height="6" fill="#f6c431"/>${[14,46,78,110].map(x=>`<rect x="${x}" y="26" width="22" height="18" rx="3" fill="#cfe9f7"/>`).join('')}<path d="M148 14 L218 14 Q248 16 254 50 L254 66 L148 66Z" fill="#c8372d"/><rect x="148" y="52" width="106" height="6" fill="#f6c431"/><path d="M214 22 L232 22 Q244 26 247 42 L214 42Z" fill="#cfe9f7"/><rect x="160" y="24" width="20" height="16" rx="3" fill="#cfe9f7"/><rect x="140" y="50" width="8" height="5" fill="#555"/>${[24,60,96,124,170,206,236].map(x=>wheel(x,70,9)).join('')}</symbol>`,
+ `<symbol id="v-plane" viewBox="0 0 160 60"><path d="M22 30 L6 8 L20 8 L44 26Z" fill="#c8372d"/><ellipse cx="80" cy="32" rx="70" ry="11" fill="#fff"/><path d="M146 32 Q150 26 140 23 L128 22 Q140 28 146 32Z" fill="#cfe9f7"/><path d="M70 34 L104 34 L76 58 L64 58Z" fill="#dfe5ec"/><path d="M68 28 L96 28 L80 14 L70 14Z" fill="#dfe5ec"/>${[40,52,64,88,100,112,124].map(x=>`<circle cx="${x}" cy="29" r="2.4" fill="#5a8fb0"/>`).join('')}<path d="M10 36 H150" stroke="#0e7c86" stroke-width="2.5"/></symbol>`,
+ `<symbol id="v-boat" viewBox="0 0 120 50"><path d="M40 27 Q60 6 82 26Z" fill="#c9a15a"/><path d="M44 26 Q60 11 78 25" stroke="#8a6a2a" stroke-width="1.5" fill="none"/><path d="M2 24 Q60 32 118 20 L106 42 Q60 50 16 42Z" fill="#7a4b2a"/><path d="M8 30 Q60 38 112 27" stroke="#5a341b" stroke-width="2" fill="none"/></symbol>`,
+ `<symbol id="v-rescue" viewBox="0 0 140 50"><path d="M2 22 Q70 30 138 18 L124 42 Q70 50 16 42Z" fill="#e2483d"/><path d="M8 30 Q70 37 132 26" stroke="#fff" stroke-width="4" fill="none"/><text x="70" y="44" font-size="8" font-weight="800" fill="#fff" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif">CỨU HỘ</text><rect x="100" y="8" width="20" height="14" rx="3" fill="#fff"/><rect x="103" y="11" width="14" height="7" rx="2" fill="#9fcfe6"/></symbol>`,
+ `<symbol id="v-ferry" viewBox="0 0 300 90"><path d="M2 55 L298 55 L282 84 L18 84Z" fill="#eef1f4"/><rect x="10" y="62" width="280" height="8" fill="#2c6fd1"/><text x="150" y="80" font-size="9" font-weight="800" fill="#2c6fd1" text-anchor="middle" font-family="Be Vietnam Pro,sans-serif">PHÀ CÁT LÁI</text><path d="M8 40 H226" stroke="#9aa1aa" stroke-width="2"/>${[10,40,70,100,130,160,190,220].map(x=>`<line x1="${x}" y1="40" x2="${x}" y2="55" stroke="#9aa1aa" stroke-width="2"/>`).join('')}<rect x="230" y="14" width="58" height="41" rx="4" fill="#fff" stroke="#c9ced6"/><rect x="236" y="22" width="14" height="12" rx="2" fill="#9fcfe6"/><rect x="254" y="22" width="14" height="12" rx="2" fill="#9fcfe6"/><rect x="272" y="22" width="12" height="12" rx="2" fill="#9fcfe6"/><rect x="226" y="10" width="66" height="6" rx="2" fill="#c8372d"/><line x1="260" y1="10" x2="260" y2="0" stroke="#555" stroke-width="2"/><path d="M260 0 L272 3 L260 6Z" fill="#c8372d"/></symbol>`,
+ `<symbol id="v-ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#ff6a3d" stroke-width="8"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="8 14"/></symbol>`,
+ `<symbol id="v-helmet" viewBox="0 0 30 20"><path d="M3 17 Q3 2 15 2 Q27 2 27 17Z" fill="#1fa35c"/><rect x="1" y="15" width="28" height="4" rx="2" fill="#137a42"/></symbol>`
+];
+document.getElementById('defs').innerHTML=SYMS.join('');
+
+// person: feet at (0,0), height ~64, faces right
+function per(o={}){
+ const sk=o.skin||'#f1c7a1',hr=o.hair||'#2b1d14',sh=o.shirt||'#2c6fd1',pa=o.pants||'#33363d';
+ return `<g class="per"><line class="a2" x1="0" y1="-42" x2="-3" y2="-24" stroke="${sk}" stroke-width="4.5" stroke-linecap="round"/><polyline class="l2" points="0,-22 0,-11 0,0" fill="none" stroke="${pa}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline class="l1" points="0,-22 0,-11 0,0" fill="none" stroke="${pa}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${o.long?`<path d="M-9 -58 Q-12 -40 -4 -38 L-2 -56Z" fill="${hr}"/>`:''}<rect x="-8" y="-46" width="16" height="27" rx="6" fill="${sh}"/><circle cx="0" cy="-55" r="8.5" fill="${sk}"/><path d="M-9 -55 Q-9 -65 0 -65 Q9 -65 9 -57 Q4 -61 -2 -60 Q-5 -59 -6 -53 Z" fill="${hr}"/><circle cx="4.2" cy="-55.5" r="1.2" fill="#222"/>${o.hat?`<path d="M-11 -59 Q0 -72 11 -59Z" fill="${o.hat}"/><path d="M-14 -59 H14" stroke="${o.hat}" stroke-width="2"/>`:''}<g class="hm" style="display:none"><path d="M-10 -55 Q-10 -68 0 -68 Q10 -68 10 -55Z" fill="${o.helmet||'#1fa35c'}"/><rect x="-11" y="-57" width="22" height="3" rx="1.5" fill="#137a42"/></g><line class="a1" x1="0" y1="-42" x2="3" y2="-24" stroke="${sk}" stroke-width="4.5" stroke-linecap="round"/><rect class="ph" x="0" y="0" width="5" height="8" rx="1" fill="#1d232b" style="display:none"/></g>`}
+const rad=d=>d*Math.PI/180;
+function pose(g,{ph=0,walk=false,sit=false,arm=8,arm2=-8,helmet=false,phone=false}={}){
+ const q=s=>g.querySelector(s);
+ let l1,l2;
+ if(sit){l1='0,-22 14,-22 13,-5';l2='-2,-22 11,-20 10,-4'}
+ else{const s=walk?Math.sin(ph):0;l1=`0,-22 ${(1+4*s).toFixed(1)},-11 ${(8*s).toFixed(1)},0`;l2=`0,-22 ${(1-4*s).toFixed(1)},-11 ${(-8*s).toFixed(1)},0`}
+ q('.l1').setAttribute('points',l1);q('.l2').setAttribute('points',l2);
+ const aw=walk&&!sit?Math.sin(ph)*25:0;
+ const e1=[Math.sin(rad(arm+aw))*19,-42+Math.cos(rad(arm+aw))*19],e2=[Math.sin(rad(arm2-aw))*18,-42+Math.cos(rad(arm2-aw))*18];
+ const a1=q('.a1');a1.setAttribute('x2',e1[0].toFixed(1));a1.setAttribute('y2',e1[1].toFixed(1));
+ const a2=q('.a2');a2.setAttribute('x2',e2[0].toFixed(1));a2.setAttribute('y2',e2[1].toFixed(1));
+ q('.hm').style.display=helmet?'':'none';
+ const p=q('.ph');p.style.display=phone?'':'none';p.setAttribute('x',(e1[0]-2).toFixed(1));p.setAttribute('y',(e1[1]-7).toFixed(1));
+}
+const use=(id,x,y,w,h,extra='')=>`<use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
+// a person sitting on a seat at (sx,sy) of a group, scale s
+const rider=(sx,sy,s,o,pz)=>`<g transform="translate(${sx},${sy+22*s}) scale(${s})" data-pose='${JSON.stringify(Object.assign({sit:true,arm:70,arm2:60},pz||{}))}'>${per(o)}</g>`;
+
+// vehicle art for cards / picker, bottom-left at 0,0
+const ART={
+ moto:()=>use('v-moto',0,-63,90,63)+rider(38,-63+31,.95,{shirt:'#c8372d'},{helmet:true}),
+ xeom:()=>use('v-moto',0,-63,90,63)+rider(26,-63+30,.92,{shirt:'#8a5cc2',long:1},{helmet:true,arm:20,arm2:10})+rider(42,-63+31,.95,{shirt:'#1fa35c'},{helmet:true}),
+ bike:()=>use('v-bike',0,-63,90,63)+rider(35,-63+26,.9,{shirt:'#f08a24'},{arm:60}),
+ car:()=>use('v-car',0,-70,120,70),
+ taxi:()=>use('v-taxi',0,-70,120,70),
+ bus:()=>use('v-bus03',0,-72,160,72),
+ coach:()=>use('v-coach',0,-72,160,72),
+ train:()=>use('v-train',0,-56,182,56),
+ plane:()=>use('v-plane',0,-48,128,48),
+ boat:()=>use('v-boat',0,-42,100,42)+`<g transform="translate(30,-30) scale(.75)" data-pose='{"arm":120,"arm2":100}'>${per({shirt:'#c9a15a',hat:'#e8c66a'})}</g>`,
+ ferry:()=>use('v-ferry',0,-60,200,60)+`<g transform="translate(40,-24) scale(.62)" data-pose='{}'>${per({shirt:'#c8372d'})}</g><g transform="translate(60,-24) scale(.62)" data-pose='{}'>${per({shirt:'#8a5cc2',long:1})}</g>`+use('v-moto',84,-46,32,22),
+ walk:()=>`<g transform="translate(30,0) scale(1.2)" data-pose='{"walk":true,"ph":1.2}'>${per({shirt:'#0e7c86',long:1})}</g>`
+};
+function ground(g,uid){
+ if(g==='sky')return `<rect width="240" height="130" fill="#9fd8ff"/><g class="cloud" style="animation-duration:14s"><ellipse cx="40" cy="30" rx="22" ry="9" fill="#fff"/><ellipse cx="170" cy="95" rx="26" ry="10" fill="#fff"/></g>`;
+ const sky=`<rect width="240" height="130" fill="#cdeeff"/>`;
+ if(g==='water')return sky+`<path d="M0 70 Q40 52 90 64 T240 60 V130 H0Z" fill="#7fc28a"/><rect y="86" width="240" height="44" fill="#3aa0c8"/>`;
+ const city=`<g fill="#b9dcef"><rect x="10" y="40" width="34" height="60"/><rect x="50" y="56" width="26" height="44"/><rect x="150" y="34" width="30" height="66"/><rect x="186" y="52" width="40" height="48"/></g>`;
+ if(g==='rail')return sky+city+`<rect y="100" width="240" height="30" fill="#c9b79a"/>${Array.from({length:13},(_,i)=>`<rect x="${i*20}" y="112" width="8" height="6" fill="#7a5c3c"/>`).join('')}<path d="M0 113 H240 M0 117 H240" stroke="#555" stroke-width="2"/>`;
+ return sky+city+`<rect y="98" width="240" height="32" fill="#4a4f57"/><path d="M0 114 H240" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 12"/>`;
+}
+function miniScene(v,anim=true,dur=7){
+ const base={road:118,rail:112,sky:70,water:116}[v.g];
+ const front=v.g==='water'?`<path d="M0 104 Q20 100 40 104 T80 104 T120 104 T160 104 T200 104 T240 104 V130 H0Z" fill="#3aa0c8" opacity=".75"/>`:'';
+ return `<svg viewBox="0 0 240 130" role="img" aria-label="${v.en}">${ground(v.g)}<g ${anim?`class="cdrive" style="animation-duration:${dur}s;animation-delay:-${(Math.random()*dur).toFixed(1)}s"`:`transform="translate(60,0)"`}><g transform="translate(0,${base})">${ART[v.art]()}</g></g>${front}</svg>`;
+}
+function applyPoses(root){root.querySelectorAll('[data-pose]').forEach(g=>{const p=g.querySelector('.per');if(p)pose(p,JSON.parse(g.dataset.pose))})}
+
+// hero street
+(function(){
+ const s=document.getElementById('heroSvg');
+ let b='';const cols=['#e9b21b','#e3a90f','#ecbc35'];
+ for(let i=0,x=0;x<1000;i++){const w=50+(i*37%60),h=40+(i*53%70);b+=`<rect x="${x}" y="${120-h}" width="${w}" height="${h}" fill="${cols[i%3]}"/>`;for(let wy=120-h+10;wy<110;wy+=16)for(let wx=x+8;wx<x+w-10;wx+=16)b+=`<rect x="${wx}" y="${wy}" width="7" height="8" fill="#d39c0c"/>`;x+=w+6}
+ const car=(art,y,dur,delay)=>`<g class="drive" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(0,${y})">${ART[art]()}</g></g>`;
+ s.innerHTML=b+`<rect y="120" width="1000" height="6" fill="#cfc6b6"/><rect y="126" width="1000" height="44" fill="#2c3138"/><path d="M0 148 H1000" stroke="#f6c431" stroke-width="3" stroke-dasharray="26 20"/>`+car('bus',145,16,-3)+car('xeom',150,9,-1)+car('taxi',166,11,-7)+car('bike',164,19,-12)+car('moto',168,8,-5);
+ applyPoses(s);
+})();
+
+// ---------- STORY ENGINE ----------
+const L=(a,b,p)=>a+(b-a)*p,cl=p=>Math.max(0,Math.min(1,p)),seg=(p,a,b)=>cl((p-a)/(b-a)),eio=p=>p<.5?2*p*p:1-(-2*p+2)**2/2,eo=p=>1-(1-p)**2;
+function walk(e,x0,x1,p,y0,y1){e.x=L(x0,x1,p);if(y0!=null)e.y=L(y0,y1,p);e.walk=p>0&&p<1;if(x1!==x0)e.flip=x1<x0}
+const mixC=(a,b,p)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(L(v,B[i],cl(p))).toString(16).padStart(2,'0')).join('')};
+const txt=(x,y,s,t,fill='#fff',w=800,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}" font-family="Be Vietnam Pro,sans-serif">${t}</text>`;
+
+function streetBG(){
+ let far='',near='',lights='',dash='';
+ for(let k=0;k<2;k++)for(let i=0,x=0;x<1600;i++){const w=70+(i*41%70),h=90+(i*67%120),c=['#a9cfe6','#b9dcef','#9ec6de','#c3e1f0'][i%4],X=k*1600+x;far+=`<rect x="${X}" y="${330-h}" width="${w}" height="${h}" fill="${c}"/>`;for(let wy=340-h;wy<310;wy+=22)for(let wx=X+10;wx<X+w-14;wx+=20)far+=`<rect x="${wx}" y="${wy}" width="9" height="11" fill="#e7f4fb"/>`;x+=w+10}
+ for(let x=60;x<2500;x+=260){if((x/260|0)%2){near+=`<rect x="${x-4}" y="270" width="8" height="60" fill="#7a5c3c"/><circle cx="${x}" cy="262" r="30" fill="#4f9d5d"/><circle cx="${x-18}" cy="276" r="18" fill="#5bb06a"/><circle cx="${x+18}" cy="274" r="20" fill="#448f52"/>`}else{near+=`<rect x="${x-2}" y="220" width="4" height="110" fill="#5d6670"/><path d="M${x} 222 Q${x} 212 ${x+18} 212" stroke="#5d6670" stroke-width="4" fill="none"/><rect x="${x+12}" y="210" width="16" height="6" rx="2" fill="#3d434a"/>`;lights+=`<ellipse cx="${x+20}" cy="222" rx="14" ry="8" fill="#ffe9a0"/><path d="M${x+12} 216 L${x-20} 330 H${x+60} L${x+28} 216Z" fill="#ffe9a0" opacity=".25"/>`}}
+ for(let x=0;x<900;x+=80)dash+=`<rect x="${x}" y="402" width="44" height="5" fill="#f2f2f2"/>`;
+ const svg=`<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient></defs><rect width="800" height="340" fill="url(#skyg)"/><g id="far">${far}</g><rect id="dusk" width="800" height="330" fill="#141a3a" opacity="0"/><g id="near">${near}<g id="lights">${lights}</g></g><rect y="330" width="800" height="22" fill="#d9cfc1"/><rect y="350" width="800" height="5" fill="#b8ad9c"/><rect y="355" width="800" height="95" fill="#4a4f57"/><g id="dash">${dash}</g><rect id="roadDusk" y="330" width="800" height="120" fill="#141a3a" opacity="0"/>`;
+ const up=(st,$)=>{
+  $('#far').setAttribute('transform',`translate(${-(st.scroll*.35%1600)},0)`);
+  $('#near').setAttribute('transform',`translate(${-(st.scroll%1560)},0)`);
+  $('#dash').setAttribute('transform',`translate(${-(st.scroll%80)},0)`);
+  $('#sk1').setAttribute('stop-color',mixC('#79c7f2','#232a5c',st.sky));$('#sk2').setAttribute('stop-color',mixC('#e3f5ff','#f0915f',st.sky));
+  $('#dusk').setAttribute('opacity',st.sky*.38);$('#roadDusk').setAttribute('opacity',st.sky*.25);$('#lights').setAttribute('opacity',st.sky);
+ };
+ return {svg,up};
+}
+function riverBG(){
+ let hills='',waves='';
+ for(let k=0;k<2;k++)hills+=`<path transform="translate(${k*1600},0)" d="M0 300 Q120 220 260 262 T560 250 T880 270 T1200 244 T1600 300Z" fill="#7fb98a"/><path transform="translate(${k*1600},0)" d="M0 300 Q200 262 420 284 T900 280 T1600 300Z" fill="#5fa572"/>`;
+ const wl=(y)=>{let d=`M0 ${y}`;for(let x=0;x<1000;x+=40)d+=` q10 -4 20 0 t20 0`;return d};
+ for(const y of [318,338,372,410])waves+=`<path d="${wl(y)}" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" fill="none" data-y="${y}"/>`;
+ let front='M0 345';for(let x=0;x<1000;x+=40)front+=' q10 -6 20 0 t20 0';front+=' V450 H0Z';
+ let rain='';for(let i=0;i<90;i++){const x=(i*97)%860-30,y=(i*53)%520-60;rain+=`<path d="M${x} ${y} l-8 22" stroke="#dce6ee" stroke-width="2"/>`}
+ const svg=`<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop id="sk1" offset="0"/><stop id="sk2" offset="1"/></linearGradient></defs><rect width="800" height="320" fill="url(#skyg)"/><circle id="sun" cx="640" cy="80" r="34" fill="#ffd45a"/><g id="clouds"><ellipse cx="180" cy="80" rx="60" ry="18" fill="#fff"/><ellipse cx="220" cy="70" rx="40" ry="18" fill="#fff"/><ellipse cx="520" cy="120" rx="50" ry="14" fill="#fff"/></g><g id="hills">${hills}</g><rect id="water" y="298" width="800" height="152"/><g id="waves">${waves}</g>`;
+ const over=`<path id="wfront" d="${front}" opacity=".78"/><g id="rain" opacity="0">${rain}</g><rect id="flash" width="800" height="450" fill="#fff" opacity="0"/>`;
+ const up=(st,$)=>{
+  const s=st.storm;
+  $('#sk1').setAttribute('stop-color',mixC('#79c7f2','#3a4250',s));$('#sk2').setAttribute('stop-color',mixC('#e3f5ff','#7d8794',s));
+  $('#sun').setAttribute('opacity',1-s);$('#clouds').setAttribute('fill-opacity',1);$('#clouds').setAttribute('opacity',1-s*.6);
+  $('#hills').setAttribute('transform',`translate(${-(st.scroll*.2%1600)},0)`);
+  const wc=mixC('#3aa0c8','#3d5e6e',s);$('#water').setAttribute('fill',wc);$('#wfront').setAttribute('fill',mixC('#3497bf','#35525f',s));
+  const amp=1+st.wave*2.2;
+  $('#waves').querySelectorAll('path').forEach((p,i)=>{const y=+p.dataset.y;p.setAttribute('transform',`translate(${-((st.scroll+st.t*.02*(i+1))%40)},${y}) scale(1,${amp}) translate(0,${-y})`)});
+  const fy=345,fa=1+st.wave*2.5;$('#wfront').setAttribute('transform',`translate(${-((st.scroll+st.t*.04)%40)},${fy}) scale(1,${fa}) translate(0,${-fy})`);
+  $('#rain').setAttribute('opacity',st.rain);$('#rain').setAttribute('transform',`translate(${-(st.t*.12%40)},${st.t*.5%60})`);
+  $('#flash').setAttribute('opacity',st.storm>.9&&Math.sin(st.t/170)>.985?.35:0);
+ };
+ return {svg,over,up};
+}
+
+// raw props (anchor bottom-centre)
+const PROP={
+ gaHN:`<rect x="-3" y="-120" width="6" height="120" fill="#6b7280"/><rect x="-78" y="-156" width="156" height="40" rx="6" fill="#0e7c86"/>${txt(0,-129,19,'GA HÀ NỘI')}`,
+ lake:`<ellipse cx="0" cy="-20" rx="250" ry="20" fill="#5fb7c9"/><rect x="-10" y="-58" width="20" height="34" fill="#c9b28a"/><path d="M-14 -58 L0 -70 L14 -58Z" fill="#9c7b4c"/><circle cx="-190" cy="-70" r="34" fill="#6fb06a"/><path d="M-190 -70 v50" stroke="#6b4f2a" stroke-width="6"/><circle cx="200" cy="-74" r="30" fill="#5ba45a"/><path d="M200 -74 v54" stroke="#6b4f2a" stroke-width="6"/><rect x="60" y="-120" width="6" height="100" fill="#6b7280"/><rect x="-20" y="-152" width="170" height="38" rx="6" fill="#c8372d"/>${txt(65,-126,17,'HỒ HOÀN KIẾM')}`,
+ stop:`<rect x="-70" y="-112" width="6" height="112" fill="#5d6670"/><rect x="64" y="-112" width="6" height="112" fill="#5d6670"/><rect x="-80" y="-122" width="160" height="12" rx="3" fill="#1f9e5b"/><rect x="-60" y="-30" width="120" height="8" rx="3" fill="#8a6a3c"/><rect x="96" y="-150" width="5" height="150" fill="#5d6670"/><rect x="64" y="-176" width="70" height="44" rx="5" fill="#fff" stroke="#1f9e5b" stroke-width="3"/>${txt(99,-160,9,'TRẠM XE BUÝT','#1f9e5b')}${txt(99,-142,13,'03 · 30','#1d232b')}`,
+ market:`<rect x="-170" y="-150" width="340" height="150" fill="#ecd9ac"/><rect x="-40" y="-215" width="80" height="70" fill="#e2c98f"/><circle cx="0" cy="-185" r="18" fill="#fff" stroke="#8a6a3c" stroke-width="3"/><path d="M0 -185 v-10 M0 -185 h8" stroke="#1d232b" stroke-width="2"/><path d="M-50 -215 L0 -240 L50 -215Z" fill="#c8372d"/><rect x="-170" y="-140" width="340" height="30" fill="#c8372d"/>${txt(0,-118,19,'CHỢ BẾN THÀNH')}${[-120,-60,60,120].map(x=>`<path d="M${x-18} 0 V-60 Q${x} -82 ${x+18} -60 V0Z" fill="#8a6a3c"/>`).join('')}<path d="M-25 0 V-70 Q0 -96 25 -70 V0Z" fill="#6b4f2a"/>`,
+ airport:`<rect x="-4" y="-150" width="8" height="150" fill="#6b7280"/><rect x="-120" y="-200" width="240" height="64" rx="6" fill="#1f7a4a" stroke="#fff" stroke-width="3"/>${txt(0,-174,16,'Sân bay Tân Sơn Nhất')}${txt(0,-150,18,'→')}`,
+ light:`<rect x="-3" y="-160" width="6" height="160" fill="#3d434a"/><rect x="-14" y="-210" width="28" height="64" rx="6" fill="#1d232b"/><circle cx="0" cy="-196" r="7" fill="#e2483d"/><circle cx="0" cy="-178" r="7" fill="#5a4b1a"/><circle cx="0" cy="-160" r="7" fill="#1b4d2b"/><rect x="10" y="-130" width="86" height="28" rx="5" fill="#2c6fd1"/>${txt(53,-111,14,'NGÃ TƯ')}`,
+ school:`<rect x="-150" y="-170" width="24" height="170" fill="#e8e1d2"/><rect x="126" y="-170" width="24" height="170" fill="#e8e1d2"/><rect x="-170" y="-200" width="340" height="40" rx="6" fill="#2c6fd1"/>${txt(0,-174,15,'TRƯỜNG ĐẠI HỌC BÁCH KHOA')}<rect x="-126" y="-40" width="252" height="40" fill="none" stroke="#9aa1aa" stroke-width="3"/>`,
+ shop:`<rect x="-110" y="-150" width="220" height="150" fill="#f1e3c6"/><rect x="-110" y="-150" width="220" height="38" fill="#e2483d"/>${txt(0,-124,20,'SỬA XE')}<rect x="-90" y="-100" width="120" height="100" fill="#5d4a36"/>${[0,1,2].map(i=>`<circle cx="70" cy="${-14-i*22}" r="13" fill="none" stroke="#22262c" stroke-width="7"/>`).join('')}`,
+ bankL:`<rect x="-520" y="0" width="520" height="130" fill="#a5784f"/><rect x="-520" y="0" width="520" height="9" fill="#6fae55"/><rect x="-12" y="-2" width="66" height="9" fill="#8a6a3c"/><rect x="10" y="6" width="6" height="40" fill="#6b4f2a"/><rect x="42" y="6" width="6" height="40" fill="#6b4f2a"/><rect x="-108" y="-110" width="6" height="110" fill="#6b7280"/><rect x="-192" y="-150" width="174" height="42" rx="6" fill="#2c6fd1"/>${txt(-105,-123,17,'Bến phà Cát Lái')}<circle cx="-420" cy="-56" r="34" fill="#4f9d5d"/><rect x="-424" y="-30" width="8" height="30" fill="#7a5c3c"/>`,
+ bankR:`<rect x="0" y="0" width="520" height="130" fill="#a5784f"/><rect x="0" y="0" width="520" height="9" fill="#6fae55"/><rect x="-54" y="-2" width="66" height="9" fill="#8a6a3c"/><rect x="-48" y="6" width="6" height="40" fill="#6b4f2a"/><rect x="-16" y="6" width="6" height="40" fill="#6b4f2a"/><rect x="86" y="-110" width="6" height="110" fill="#6b7280"/><rect x="10" y="-150" width="158" height="42" rx="6" fill="#2c6fd1"/>${txt(89,-123,17,'Nhơn Trạch')}<circle cx="400" cy="-56" r="34" fill="#4f9d5d"/><rect x="396" y="-30" width="8" height="30" fill="#7a5c3c"/>`,
+ head:`<circle cx="0" cy="0" r="5" fill="#3b2a20"/>`,
+ ring:`<use href="#v-ring" x="-22" y="-22" width="44" height="44"/>`,
+ helmet:`<use href="#v-helmet" x="-15" y="-20" width="30" height="20"/>`
+};
+
+// people presets
+const P={
+ minh:{k:'per',o:{shirt:'#2c6fd1',pants:'#33363d'},name:'Minh'},
+ lan:{k:'per',o:{shirt:'#e2483d',long:1,pants:'#2b2f36'},name:'Lan'},
+ mai:{k:'per',o:{shirt:'#f6c431',long:1,hair:'#4a2c1a',pants:'#2c6fd1'},name:'Mai'},
+ tom:{k:'per',o:{shirt:'#f08a24',hair:'#c9a15a',skin:'#f6d6be',pants:'#2b3f66'},name:'Tom'},
+ hoa:{k:'per',o:{shirt:'#8a5cc2',long:1,pants:'#33363d'},name:'Chị Hoa'},
+ linh:{k:'per',o:{shirt:'#e85d8c',long:1,pants:'#2b2f36'},name:'Linh'},
+ hung:{k:'per',o:{shirt:'#1fa35c',pants:'#33363d',helmet:'#1fa35c'},name:'Anh Hùng (tài xế)'},
+ tho:{k:'per',o:{shirt:'#5d6670',pants:'#2b2f36'},name:'Thợ sửa xe'},
+ res:{k:'per',o:{shirt:'#ff6a3d',pants:'#2b2f36',hat:'#ffd45a'},name:'Người cứu hộ'}
+};
+const E=(id,base,extra)=>Object.assign({id},base,extra);
+const N=(vi,en,d,f)=>({narr:1,vi,en,d,f});
+const S=(who,vi,en,f,d)=>({who,vi,en,f,d});
+
+// ----- narrated stories (no dialogue) -----
+const C=(cap,en,w,d,f)=>({cap,en,w:w||[],d,f});
+const ck=(h,m,lb)=>({min:h*60+m,lb});
+const ckL=(a,b,p,lb)=>({min:Math.round(L(a[0]*60+a[1],b[0]*60+b[1],p)),lb});
+const tag=(s,t,x,y,c)=>s.tags.push({t,x,y,c:c||'y'});
+
+function taxiStory(hard){
+ const ents=[E('ga',{k:'raw',m:PROP.gaHN,world:1,init:{x:700,y:330}}),E('lake',{k:'raw',m:PROP.lake,world:1,init:{x:3000,y:330}}),
+  E('minh',P.minh,{world:1,init:{x:560,y:345,s:1.9,flip:true}}),
+  E('taxi',{k:'use',sym:'v-taxi',w:300,h:175,init:{x:-260,y:440}}),
+  E('pass',{k:'raw',m:PROP.head,parent:'taxi',init:{x:5,y:-95,s:2.5,vis:0}})];
+ const lb=hard?'tối':'sáng',T0=hard?[19,30]:[8,0],T1=hard?[19,45]:[8,15],hh=hard?'7 giờ 30 tối':'8 giờ sáng';
+ const st=[
+  C(`Bây giờ là ${hh}. ${hard?'Trời đã tối. ':''}Anh Minh đang đứng ở gần ga Hà Nội.`,`It is ${hard?'7:30 p.m. It is already dark. ':'8 a.m. '}Minh is standing near Hanoi Station.`,[['ga','station']],null,(p,s)=>{s.map=0;s.clock=ck(...T0,lb)}),
+  C('Anh Minh muốn đi đến hồ Hoàn Kiếm. Anh ấy vẫy taxi.','Minh wants to go to Hoàn Kiếm Lake. He waves down a taxi.',[['vẫy taxi','to hail (wave down) a taxi']],5200,(p,s,e)=>{e.minh.arm=p<1?150+20*Math.sin(s.t/110):8;e.taxi.x=L(-260,420,eo(seg(p,.25,.9)));e.taxi.move=p>.25&&p<.9}),
+  C('Taxi dừng lại. Anh Minh hỏi giá. Tài xế nói giá là 80 nghìn đồng.','The taxi stops. Minh asks the price. The driver says it is 80,000 dong.',[['dừng lại','to stop'],['hỏi giá','to ask the price']],null,(p,s,e)=>{e.minh.arm=p<1?60+15*Math.sin(s.t/200):8;if(p>.4)tag(s,'80.000đ',500,180)}),
+  C('Anh Minh đồng ý và lên xe.','Minh agrees and gets into the car.',[['đồng ý','to agree'],['lên xe','to get in (a vehicle)']],3600,(p,s,e)=>{walk(e.minh,560,450,seg(p,0,.6));e.minh.vis=1-seg(p,.6,.85);e.pass.vis=seg(p,.8,1)}),
+  C('Taxi chạy từ ga Hà Nội đến hồ Hoàn Kiếm. Đường không xa, chỉ khoảng 3 cây số.','The taxi drives from Hanoi Station to Hoàn Kiếm Lake. It is not far, only about 3 kilometres.',[['chạy','to run, to drive'],['cây số','kilometre']],8000,(p,s,e)=>{s.scroll=L(0,2400,eio(p));e.taxi.move=p<1;s.map=p;s.clock=ckL(T0,T1,p,lb)}),
+  C(`Mười lăm phút sau, taxi đến hồ Hoàn Kiếm. Bây giờ là ${hard?'7 giờ 45':'8 giờ 15'}.`,`Fifteen minutes later, the taxi arrives at Hoàn Kiếm Lake. It is now ${hard?'7:45':'8:15'}.`,[['đến','to arrive']])];
+ const out=(p,s,e)=>{e.pass.vis=1-seg(p,0,.2);e.minh.x=2850;e.minh.vis=seg(p,.1,.3);e.minh.flip=false};
+ if(!hard)st.push(
+  C('Anh Minh trả tiền cho tài xế rồi xuống xe.','Minh pays the driver and gets out of the car.',[['trả tiền','to pay'],['xuống xe','to get out (of a vehicle)']],4200,(p,s,e)=>{out(p,s,e);walk(e.minh,2850,2890,seg(p,.4,.8));tag(s,'80.000đ ✓',500,180,'g')}),
+  C('Taxi đi tiếp. Anh Minh đi dạo quanh hồ.','The taxi drives on. Minh takes a walk around the lake.',[['đi tiếp','to go on'],['đi dạo','to go for a walk']],4600,(p,s,e)=>{e.taxi.x=L(420,1100,seg(p,0,.7)**2);e.taxi.move=p<.7;walk(e.minh,2890,3060,seg(p,.3,1))}));
+ else st.push(
+  C('Anh Minh xuống xe.','Minh gets out of the car.',[['xuống xe','to get out (of a vehicle)']],3200,(p,s,e)=>{out(p,s,e);walk(e.minh,2850,2890,seg(p,.4,.9))}),
+  C('Nhưng tài xế đòi 160 nghìn, gấp đôi giá lúc đầu.','But the driver demands 160,000 – double the price at the start.',[['đòi','to demand'],['gấp đôi','double']],null,(p,s)=>{if(p>.2)tag(s,'160.000đ ?',500,180,'r')}),
+  C('Anh Minh không đồng ý. Lúc đầu, giá chỉ là 80 nghìn.','Minh does not agree. At the start, the price was only 80,000.',[['không đồng ý','to disagree'],['lúc đầu','at the start']],null,(p,s,e)=>{e.minh.arm=p<1?60+10*Math.sin(s.t/200):8;tag(s,'160.000đ ✗',500,130,'r');tag(s,'80.000đ',500,180,'g')}),
+  C('Anh Minh lấy điện thoại ra và dọa gọi cảnh sát.','Minh takes out his phone and threatens to call the police.',[['dọa','to threaten'],['cảnh sát','police']],null,(p,s,e)=>{e.minh.phone=p<1;e.minh.arm=p<1?120:8;s.pop=p<1&&p>.25?{t:'113',x:2890-s.scroll+110,y:170}:null}),
+  C('Tài xế sợ. Cuối cùng, tài xế chỉ lấy 80 nghìn.','The driver gets scared. In the end, he takes only 80,000.',[['sợ','afraid'],['cuối cùng','in the end']],null,(p,s)=>{if(p>.3)tag(s,'80.000đ ✓',500,180,'g')}),
+  C('Taxi đi. Anh Minh đi dạo quanh hồ.','The taxi leaves. Minh takes a walk around the lake.',[['đi dạo','to go for a walk']],4600,(p,s,e)=>{e.taxi.x=L(420,1100,seg(p,0,.7)**2);e.taxi.move=p<.7;walk(e.minh,2890,3060,seg(p,.3,1))}));
+ return {kind:'street',sky:hard?1:0,map:{from:'Ga Hà Nội',to:'Hồ Hoàn Kiếm'},ents,steps:st};
+}
+
+function ferryStory(hard){
+ const ents=[E('ferry',{k:'use',sym:'v-ferry',w:300,h:90,world:1,init:{x:1150,y:363,s:1.1,bob:1}}),
+  E('m1',{k:'use',sym:'v-moto',w:70,h:49,parent:'ferry',init:{x:60,y:-35}}),
+  E('m2',{k:'use',sym:'v-moto',w:70,h:49,parent:'ferry',init:{x:-120,y:-35}}),
+  E('lanP',P.lan,{parent:'ferry',init:{x:-55,y:-35,s:1.18,vis:0}}),
+  E('maiP',P.mai,{parent:'ferry',init:{x:-15,y:-35,s:1.18,vis:0}}),
+  E('lanS',P.lan,{world:1,init:{x:800,y:398,s:1.25,vis:0,arm:160,arm2:-160}}),
+  E('maiS',P.mai,{world:1,init:{x:770,y:398,s:1.25,vis:0,arm:160,arm2:-160}}),
+  E('rescue',{k:'use',sym:'v-rescue',w:200,h:72,world:1,init:{x:1500,y:372,bob:1,vis:hard?1:0}}),
+  E('res',P.res,{parent:'rescue',init:{x:30,y:-40,s:1.25,flip:true}}),
+  E('lanR',P.lan,{parent:'rescue',init:{x:-30,y:-40,s:1.25,vis:0}}),
+  E('maiR',P.mai,{parent:'rescue',init:{x:-60,y:-40,s:1.25,vis:0}}),
+  E('bankL',{k:'raw',m:PROP.bankL,world:1,front:1,init:{x:200,y:325}}),
+  E('bankR',{k:'raw',m:PROP.bankR,world:1,front:1,init:{x:1500,y:325}}),
+  E('lan',P.lan,{world:1,front:1,init:{x:110,y:325,s:1.3}}),
+  E('mai',P.mai,{world:1,front:1,init:{x:60,y:325,s:1.3}}),
+  E('r1',{k:'raw',m:PROP.ring,world:1,front:1,init:{x:800,y:352,vis:0}}),
+  E('r2',{k:'raw',m:PROP.ring,world:1,front:1,init:{x:770,y:352,vis:0}})];
+ const board=(p,s,e)=>{walk(e.lan,110,355,seg(p,.15,.85),325,325);walk(e.mai,60,399,seg(p,.15,.85),325,325);const sw=p>.9;e.lan.vis=e.mai.vis=sw?0:1;e.lanP.vis=e.maiP.vis=sw?1:0;if(p<.5)tag(s,'Vé: 5.000đ',90,180)};
+ const st=[
+  C(`Bây giờ là 6 giờ 30 sáng. Có hai cô gái đang đứng chờ phà ở bến phà Cát Lái.${hard?' Trời nhiều mây.':''}`,`It is 6:30 a.m. Two girls are waiting for the ferry at Cát Lái ferry terminal.${hard?' It is very cloudy.':''}`,[['chờ','to wait'],['bến phà','ferry terminal']],null,(p,s)=>{s.map=0;s.clock=ck(6,30,'sáng')}),
+  C('Họ muốn đi từ Cát Lái sang Nhơn Trạch, ở bên kia sông.','They want to go from Cát Lái across to Nhơn Trạch, on the other side of the river.',[['sang','to cross over to'],['bên kia sông','the other side of the river']]),
+  C('Đúng 6 giờ 35, phà cập bến.','At exactly 6:35, the ferry docks.',[['cập bến','to dock, to arrive at the pier']],5200,(p,s,e)=>{e.ferry.x=L(1150,415,eo(p));s.clock=ck(6,p<.6?32:35,'sáng')}),
+  C('Hai cô gái mua vé rồi đi bộ lên phà. Vé phà giá 5 nghìn đồng.','The two girls buy tickets and walk onto the ferry. A ferry ticket costs 5,000 dong.',[['vé','ticket'],['lên phà','to board the ferry']],5200,board),
+  C('6 giờ 40, phà rời bến.','At 6:40, the ferry leaves the pier.',[['rời bến','to leave the pier']],5200,(p,s,e)=>{s.clock=ck(6,40,'sáng');e.ferry.x=L(415,850,eio(p));s.scroll=L(0,430,eio(p));s.map=p*.5})];
+ if(!hard)st.push(
+  C('Phà chở người và xe máy qua sông. Sông rộng khoảng 2 cây số.','The ferry carries people and motorbikes across the river. The river is about 2 kilometres wide.',[['chở','to carry (people, goods)'],['rộng','wide']],null,(p,s)=>{s.clock=ck(6,46,'sáng')}),
+  C('Trời mát. Hai cô gái nói chuyện và ngắm cảnh.','The weather is cool. The two girls chat and enjoy the view.',[['ngắm cảnh','to enjoy the view']],6500,(p,s,e)=>{e.maiP.arm=p<1?140+15*Math.sin(s.t/150):8;e.ferry.x=L(850,1285,eio(p));s.scroll=L(430,865,eio(p));s.map=.5+p*.5;s.clock=ckL([6,46],[6,55],p,'sáng')}),
+  C('6 giờ 55, phà cập bến Nhơn Trạch. Đi phà mất 15 phút.','At 6:55, the ferry docks at Nhơn Trạch. The crossing takes 15 minutes.',[['mất','to take (time)']]),
+  C('Hai cô gái xuống phà và đi tiếp.','The two girls get off the ferry and walk on.',[['xuống phà','to get off the ferry']],4400,(p,s,e)=>{const sw=p>.05;e.lanP.vis=e.maiP.vis=sw?0:1;e.lan.vis=e.mai.vis=sw?1:0;walk(e.lan,1225,1640,seg(p,.05,1),325,325);walk(e.mai,1268,1570,seg(p,.25,1),325,325)}));
+ else st.push(
+  C('Đi được nửa đường, trời bỗng có bão. Mưa to, gió mạnh.','Halfway across, a storm suddenly comes. It rains heavily and the wind is strong.',[['bão','storm'],['nửa đường','halfway']],5200,(p,s)=>{s.storm=L(.3,1,p);s.wave=p;s.rain=seg(p,.3,1);s.clock=ck(6,46,'sáng')}),
+  C('Sóng rất to. Phà bị nghiêng.','The waves are very big. The ferry tilts.',[['sóng','wave'],['nghiêng','to tilt, to lean']],null,(p,s,e)=>{e.ferry.rot=L(0,7,p)}),
+  C('Nước tràn vào phà. Phà bắt đầu chìm.','Water floods onto the ferry. The ferry starts to sink.',[['tràn vào','to flood in'],['chìm','to sink']],null,(p,s,e)=>{e.ferry.y=L(363,385,p)}),
+  C('Phà chìm. Hai cô gái rơi xuống nước.','The ferry sinks. The two girls fall into the water.',[['rơi xuống nước','to fall into the water']],5200,(p,s,e)=>{e.ferry.y=L(385,510,seg(p,.1,1));e.ferry.rot=L(7,16,p);const sw=p>.35;e.lanP.vis=e.maiP.vis=sw?0:1;e.lanS.vis=e.maiS.vis=sw?1:0;e.lanS.y=e.maiS.y=L(420,398,seg(p,.35,.7))}),
+  C('Hai cô gái kêu cứu: “Cứu tôi với!”','The two girls call for help: “Help me!”',[['kêu cứu','to call for help'],['Cứu tôi với!','Help me!']],null,(p,s,e)=>{e.maiS.arm=e.lanS.arm=150+25*Math.sin(s.t/120);e.maiS.arm2=e.lanS.arm2=-150-25*Math.sin(s.t/120);s.pop=p<1?{t:'Cứu tôi với!',x:785-s.scroll,y:230}:null}),
+  C('Một chiếc thuyền cứu hộ đến.','A rescue boat arrives.',[['thuyền cứu hộ','rescue boat']],5000,(p,s,e)=>{e.rescue.x=L(1500,900,eo(p));s.clock=ck(6,50,'sáng')}),
+  C('Người cứu hộ ném phao cứu sinh cho hai cô gái.','The rescuer throws life rings to the two girls.',[['ném','to throw'],['phao cứu sinh','life ring']],4600,(p,s,e)=>{const q=seg(p,0,.6);e.r1.vis=e.r2.vis=q>0?1:0;e.r1.x=L(880,800,q);e.r2.x=L(880,770,q);e.r1.y=e.r2.y=L(320,352,q)-Math.sin(q*Math.PI)*70;e.res.arm=p<.6?130:30}),
+  C('Người cứu hộ kéo hai cô gái lên thuyền.','The rescuer pulls the two girls onto the boat.',[['kéo','to pull']],4600,(p,s,e)=>{e.r1.vis=e.r2.vis=1-seg(p,.6,.8);const q=seg(p,0,.6);e.lanS.x=e.r1.x=L(800,872,q);e.maiS.x=e.r2.x=L(770,842,q);e.r1.y=e.r2.y=352;const sw=p>.65;e.lanS.vis=e.maiS.vis=sw?0:1;e.lanR.vis=e.maiR.vis=sw?1:0}),
+  C('Thuyền đưa hai cô gái vào bờ an toàn. Lúc đó là 7 giờ 10.','The boat takes the two girls safely to the shore. It is 7:10.',[['vào bờ','to the shore'],['an toàn','safe, safely']],7000,(p,s,e)=>{s.storm=L(1,.2,p);s.wave=L(1,.15,p);s.rain=1-seg(p,0,.6);e.rescue.x=L(900,1380,eio(p));s.scroll=L(430,865,eio(p));s.map=.5+p*.5;s.clock=ckL([6,55],[7,10],p,'sáng')}),
+  C('Hai cô gái cảm ơn người cứu hộ.','The two girls thank the rescuer.',[['cảm ơn','to thank']],null,(p,s,e)=>{s.storm=.2;s.wave=.15;e.lanR.arm=e.maiR.arm=p<1?140+20*Math.sin(s.t/140):8}));
+ return {kind:'river',storm:hard?.3:0,map:{from:'Cát Lái',to:'Nhơn Trạch'},ents,steps:st};
+}
+
+function busStory(hard){
+ const ents=[E('stop',{k:'raw',m:PROP.stop,world:1,init:{x:600,y:330}}),
+  E('air',{k:'raw',m:PROP.airport,world:1,init:{x:2000,y:330,vis:hard?1:0}}),
+  E('stop2',{k:'raw',m:PROP.stop,world:1,init:{x:2800,y:330,vis:hard?1:0}}),
+  E('market',{k:'raw',m:PROP.market,world:1,init:{x:2980,y:330,vis:hard?0:1}}),
+  E('hoa',P.hoa,{world:1,init:{x:680,y:345,s:1.9,flip:true}}),
+  E('tom',P.tom,{world:1,init:{x:620,y:345,s:1.9}}),
+  E('bus',{k:'use',sym:hard?'v-bus30':'v-bus03',w:360,h:162,init:{x:-320,y:442}}),
+  E('tomIn',{k:'raw',m:PROP.head,parent:'bus',init:{x:-32,y:-112,s:1.8,vis:0}}),
+  E('cond',{k:'raw',m:PROP.head,parent:'bus',init:{x:18,y:-112,s:1.8}}),
+  E('bus2',{k:'use',sym:'v-bus03',w:360,h:162,init:{x:-320,y:442,vis:hard?1:0}})];
+ const board=(p,s,e)=>{walk(e.tom,620,600,seg(p,0,.5));e.tom.vis=1-seg(p,.5,.75);e.tomIn.vis=seg(p,.7,.9)};
+ let st;
+ if(!hard)st=[
+  C('Bây giờ là 7 giờ sáng. Tom là sinh viên. Tom đang đợi xe buýt ở trạm xe buýt.','It is 7 a.m. Tom is a student. He is waiting for a bus at the bus stop.',[['đợi','to wait'],['trạm xe buýt','bus stop']],null,(p,s)=>{s.map=0;s.clock=ck(7,0,'sáng')}),
+  C('Tom muốn đi chợ Bến Thành. Tom hỏi một chị đứng bên cạnh.','Tom wants to go to Bến Thành Market. He asks a woman standing next to him.',[['hỏi','to ask'],['bên cạnh','next to']],null,(p,s,e)=>{e.tom.arm=p<1?60+12*Math.sin(s.t/180):8}),
+  C('Chị ấy chỉ cho Tom: xe số 03 đi đến chợ Bến Thành.','She shows Tom that bus number 03 goes to Bến Thành Market.',[['chỉ (cho)','to show, to point out']],null,(p,s,e)=>{e.hoa.arm=p<1?100:8;if(p>.3)tag(s,'Xe số 03',650,180,'g')}),
+  C('7 giờ 10, xe buýt số 03 đến.','At 7:10, bus number 03 arrives.',[['xe buýt','bus']],4600,(p,s,e)=>{s.clock=ck(7,p<.5?8:10,'sáng');e.bus.x=L(-320,506,eo(p));e.bus.move=p<1}),
+  C('Tom lên xe và mua vé. Vé xe buýt giá 7 nghìn đồng.','Tom gets on the bus and buys a ticket. A bus ticket costs 7,000 dong.',[['lên xe','to get on'],['mua vé','to buy a ticket']],5200,(p,s,e)=>{board(p,s,e);if(p>.6)tag(s,'Vé: 7.000đ',560,200)}),
+  C('Xe buýt chạy qua nhiều con đường. Từ trạm đến chợ khoảng 5 cây số.','The bus goes along many streets. From the stop to the market is about 5 kilometres.',[['con đường','street, road']],8000,(p,s,e)=>{s.scroll=L(0,2400,eio(p));e.bus.move=p<1;s.map=p;s.clock=ckL([7,10],[7,30],p,'sáng')}),
+  C('7 giờ 30, xe buýt đến chợ Bến Thành. Đi xe buýt mất 20 phút.','At 7:30, the bus arrives at Bến Thành Market. The bus ride takes 20 minutes.',[['mất','to take (time)']]),
+  C('Tom xuống xe và đi vào chợ.','Tom gets off the bus and goes into the market.',[['xuống xe','to get off'],['đi vào','to go into']],4600,(p,s,e)=>{e.tomIn.vis=1-seg(p,0,.2);e.tom.vis=seg(p,.1,.3);walk(e.tom,3000,3060,seg(p,.3,.6));e.bus.x=L(506,1150,seg(p,.4,1)**2);e.bus.move=p>.4&&p<1})];
+ else st=[
+  C('Bây giờ là 7 giờ sáng. Tom đang ở trạm xe buýt. Tom muốn đi chợ Bến Thành.','It is 7 a.m. Tom is at the bus stop. He wants to go to Bến Thành Market.',[['trạm xe buýt','bus stop']],null,(p,s)=>{s.map=0;s.clock=ck(7,0,'sáng')}),
+  C('Hôm nay Tom rất vội. Một chiếc xe buýt đến.','Today Tom is in a big hurry. A bus arrives.',[['vội','in a hurry']],4600,(p,s,e)=>{s.clock=ck(7,5,'sáng');e.bus.x=L(-320,506,eo(seg(p,.2,1)));e.bus.move=p>.2&&p<1}),
+  C('Tom vội vàng lên xe. Tom không nhìn số xe.','Tom hurries onto the bus. He does not look at the bus number.',[['vội vàng','hurriedly'],['số xe','bus number']],4200,board),
+  C('Nhưng đó là xe số 30, không phải xe số 03. Tom lên nhầm xe!','But it is bus number 30, not bus 03. Tom got on the wrong bus!',[['nhầm','wrong, by mistake']],null,(p,s)=>{tag(s,'30 ✗',648,236,'r')}),
+  C('Xe chạy. Tom nhìn ra ngoài và thấy biển chỉ đường đến sân bay.','The bus moves off. Tom looks outside and sees a road sign to the airport.',[['biển chỉ đường','road sign'],['sân bay','airport']],7000,(p,s,e)=>{s.scroll=L(0,1500,eio(p));e.bus.move=p<1;s.map=p*.55;s.clock=ckL([7,5],[7,15],p,'sáng')}),
+  C('Tom hỏi phụ xe. Phụ xe nói xe số 30 đi sân bay.','Tom asks the conductor. The conductor says bus 30 goes to the airport.',[['phụ xe','bus conductor']]),
+  C('Phụ xe khuyên Tom xuống ở trạm sau, sang bên kia đường và đi xe số 03.','The conductor advises Tom to get off at the next stop, cross the street and take bus 03.',[['khuyên','to advise'],['sang đường','to cross the street']]),
+  C('Tom xuống xe ở trạm sau. Bây giờ là 7 giờ 25.','Tom gets off at the next stop. It is now 7:25.',[['trạm sau','the next stop']],7000,(p,s,e)=>{s.scroll=L(1500,2200,eio(seg(p,0,.5)));e.bus.move=p<.5;s.map=.55+seg(p,0,.5)*.2;s.clock=ckL([7,15],[7,25],seg(p,0,.5),'sáng');e.tomIn.vis=1-seg(p,.5,.6);e.tom.vis=seg(p,.55,.65);walk(e.tom,2800,2900,seg(p,.65,.9));e.bus.x=L(506,1150,seg(p,.6,1)**2)}),
+  C('Tom đợi xe số 03. Lần sau, Tom sẽ xem số xe cẩn thận hơn.','Tom waits for bus 03. Next time, he will check the bus number more carefully.',[['cẩn thận','careful, carefully']]),
+  C('7 giờ 35, xe số 03 đến. Lần này, Tom lên đúng xe.','At 7:35, bus 03 arrives. This time, Tom gets on the right bus.',[['đúng','right, correct']],5600,(p,s,e)=>{s.clock=ck(7,35,'sáng');e.bus2.x=L(-320,606,eo(seg(p,0,.55)));e.bus2.move=p<.55;e.tom.x=2900;e.tom.vis=1-seg(p,.7,.9)})];
+ return {kind:'street',map:hard?{from:'Trạm xe buýt',to:'Sân bay'}:{from:'Trạm xe buýt',to:'Chợ Bến Thành'},ents,steps:st};
+}
+
+function grabStory(hard){
+ const ents=[E('light',{k:'raw',m:PROP.light,world:1,init:{x:1800,y:330,vis:hard?0:1}}),
+  E('shop',{k:'raw',m:PROP.shop,world:1,init:{x:1600,y:330,vis:hard?1:0}}),
+  E('tho',P.tho,{world:1,init:{x:1660,y:345,s:1.9,flip:true,vis:hard?1:0}}),
+  E('school',{k:'raw',m:PROP.school,world:1,init:{x:hard?2920:3020,y:330}}),
+  E('linh',P.linh,{world:1,init:{x:560,y:345,s:1.9,flip:true,phone:!hard,arm:hard?8:70,vis:hard?0:1}}),
+  E('bike',{k:'use',sym:'v-moto',w:170,h:119,init:{x:hard?420:-160,y:432}}),
+  E('pass',P.linh,{parent:'bike',init:{x:-38,y:-19,s:1.9,sit:true,arm:40,arm2:30,helmet:true,vis:hard?1:0}}),
+  E('hung',P.hung,{parent:'bike',init:{x:8,y:-19,s:1.9,sit:true,arm:70,arm2:60,helmet:true}}),
+  E('hungW',P.hung,{world:1,init:{x:0,y:345,s:1.9,vis:0,helmet:true}}),
+  E('helm',{k:'raw',m:PROP.helmet,world:1,init:{x:0,y:0,s:1.5,vis:0}})];
+ const PAID={h:'Grab',l:['Chuyến đi hoàn thành','Đã thanh toán:','25.000đ']};
+ let st;
+ if(!hard)st=[
+  C('Bây giờ là 7 giờ 15 sáng. Linh muốn đi đến trường đại học. Linh đặt xe Grab trên điện thoại.','It is 7:15 a.m. Linh wants to go to her university. She books a Grab ride on her phone.',[['đặt xe','to book a ride'],['điện thoại','phone']],null,(p,s)=>{s.app={h:'Grab',l:['Điểm đến:','Trường ĐH Bách khoa','','[ Đặt xe ]']};s.map=0;s.clock=ck(7,15,'sáng')}),
+  C('Hai phút sau, anh Hùng đi xe máy đến đón Linh.','Two minutes later, Hùng arrives on his motorbike to pick Linh up.',[['đón','to pick up']],5200,(p,s,e)=>{s.clock=ck(7,p<.5?16:17,'sáng');s.app=p<.95?{h:'Grab',l:['Tài xế: anh Hùng','Xe máy 29X1-234','Đang đến… 2 phút']}:null;e.bike.x=L(-160,470,eo(p));e.bike.move=p<1;e.linh.phone=p<.95;e.linh.arm=p<.95?70:8}),
+  C('Anh Hùng đưa cho Linh một cái mũ bảo hiểm. Linh đội mũ bảo hiểm.','Hùng gives Linh a helmet. Linh puts the helmet on.',[['mũ bảo hiểm','helmet'],['đội (mũ)','to put on, to wear (a hat)']],5000,(p,s,e)=>{const q=seg(p,.1,.7);e.helm.vis=q>0&&q<1?1:0;e.helm.x=L(500,560,q);e.helm.y=L(330,232,q);e.linh.helmet=q>=1;e.hung.arm=q>0&&q<1?110:70}),
+  C('Linh ngồi lên xe, sau lưng anh Hùng.','Linh gets on the bike and sits behind Hùng.',[['ngồi','to sit'],['sau lưng','behind (someone)']],4000,(p,s,e)=>{walk(e.linh,560,452,seg(p,0,.6));e.linh.vis=1-seg(p,.6,.8);e.pass.vis=seg(p,.75,.9)}),
+  C('Xe máy chạy trên đường. Đến ngã tư, xe rẽ trái.','The motorbike goes along the street. At the crossroads, it turns left.',[['ngã tư','crossroads'],['rẽ trái','to turn left']],7000,(p,s,e)=>{s.scroll=L(0,1200,eio(p));e.bike.move=p<1;s.map=p*.5;s.clock=ckL([7,17],[7,24],p,'sáng');e.pass.arm=p>.6&&p<1?100:40}),
+  C('Từ nhà Linh đến trường khoảng 4 cây số.','From Linh’s house to the university is about 4 kilometres.',[['khoảng','about']],7000,(p,s,e)=>{s.scroll=L(1200,2400,eio(p));e.bike.move=p<1;s.map=.5+p*.5;s.clock=ckL([7,24],[7,32],p,'sáng')}),
+  C('7 giờ 32, Linh đến trường. Đi xe ôm mất 15 phút.','At 7:32, Linh arrives at the university. The motorbike taxi ride takes 15 minutes.',[['xe ôm','motorbike taxi']]),
+  C('Linh xuống xe và trả lại mũ bảo hiểm. Linh trả 25 nghìn qua ứng dụng.','Linh gets off and gives the helmet back. She pays 25,000 through the app.',[['trả lại','to give back'],['ứng dụng','app']],5000,(p,s,e)=>{e.pass.vis=1-seg(p,0,.2);e.linh.vis=seg(p,.1,.3);e.linh.helmet=false;walk(e.linh,2850,2930,seg(p,.3,.8));if(p>.4)s.app=PAID}),
+  C('Anh Hùng đi đón khách khác. Linh đi vào lớp.','Hùng leaves to pick up another customer. Linh goes to class.',[['khách','customer, passenger']],4400,(p,s,e)=>{s.app=p<.5?PAID:null;e.bike.x=L(470,1000,p*p);e.bike.move=p<1;e.linh.flip=false;walk(e.linh,2930,3010,seg(p,.3,1))})];
+ else st=[
+  C('Bây giờ là 7 giờ 30 sáng. Linh đi xe ôm Grab đến trường. Lớp học bắt đầu lúc 8 giờ.','It is 7:30 a.m. Linh is riding a Grab motorbike taxi to school. Her class starts at 8 o’clock.',[['bắt đầu','to start']],7000,(p,s,e)=>{s.scroll=L(0,900,p);e.bike.move=p<1;s.map=p*.4;s.clock=ck(7,30,'sáng')}),
+  C('Đang đi thì xe bị thủng lốp. Xe phải dừng lại.','On the way, the motorbike gets a flat tyre. It has to stop.',[['thủng lốp','flat tyre'],['dừng lại','to stop']],4400,(p,s,e)=>{s.scroll=900;s.map=.4;s.clock=ck(7,33,'sáng');e.bike.rot=p<.6?6*Math.sin(s.t/60)*(1-p):0;s.pop=p<.7?{t:'BỤP!',x:420,y:250}:null}),
+  C('Gần đó có một tiệm sửa xe, cách khoảng 200 mét.','There is a repair shop nearby, about 200 metres away.',[['tiệm sửa xe','motorbike repair shop'],['cách','to be (a distance) away']],null,(p,s)=>{if(p>.2)tag(s,'200 m →',560,200)}),
+  C('Anh Hùng dắt xe đến tiệm. Linh đi bộ bên cạnh.','Hùng pushes the motorbike to the shop. Linh walks beside him.',[['dắt xe','to push (walk) a motorbike'],['bên cạnh','beside']],6000,(p,s,e)=>{const sw=p>.05;e.pass.vis=e.hung.vis=sw?0:1;e.linh.vis=e.hungW.vis=sw?1:0;const q=seg(p,.05,1);e.bike.x=L(420,560,q);e.bike.y=440;walk(e.hungW,900+460,900+600,q,436,436);walk(e.linh,900+340,900+480,q);s.clock=ckL([7,33],[7,36],p,'sáng')}),
+  C('Thợ sửa xe vá lốp. Vá lốp mất 10 phút và giá 30 nghìn.','The mechanic patches the tyre. It takes 10 minutes and costs 30,000.',[['thợ sửa xe','mechanic'],['vá lốp','to patch a tyre']],6500,(p,s,e)=>{walk(e.tho,1660,1530,seg(p,0,.35));e.tho.arm=p>.35&&p<.95?60+35*Math.sin(s.t/90):8;s.clock=ckL([7,36],[7,46],seg(p,.3,1),'sáng');if(p>.5)tag(s,'30.000đ',600,170)}),
+  C('Sửa xong, hai người lên xe và đi tiếp.','When the repair is done, they get back on and ride on.',[['sửa xong','finished repairing'],['đi tiếp','to go on']],8000,(p,s,e)=>{const sw=p>.1;e.pass.vis=e.hung.vis=sw?1:0;e.linh.vis=e.hungW.vis=sw?0:1;e.bike.y=432;e.tho.x=1530;s.scroll=L(900,2300,eio(seg(p,.15,1)));e.bike.move=p>.15&&p<1;s.map=.4+seg(p,.15,1)*.6;s.clock=ckL([7,46],[8,15],seg(p,.15,1),'sáng')}),
+  C('8 giờ 15, Linh mới đến trường. Linh đến lớp muộn 15 phút.','Linh only reaches the university at 8:15. She is 15 minutes late for class.',[['muộn','late'],['mới','only then, not until']],null,(p,s)=>{tag(s,'Muộn 15 phút',560,180,'r')}),
+  C('Anh Hùng xin lỗi Linh. Linh nói: “Không sao đâu anh.”','Hùng apologises to Linh. Linh says: “It’s okay.”',[['xin lỗi','to apologise'],['không sao','it’s okay']],5000,(p,s,e)=>{e.pass.vis=1-seg(p,0,.2);e.linh.vis=seg(p,.1,.3);e.linh.helmet=false;e.linh.flip=false;walk(e.linh,2300+450,2300+560,seg(p,.4,1))})];
+ return {kind:'street',map:{from:'Nhà Linh',to:'Trường ĐH Bách khoa'},ents,steps:st};
+}
+
+// ---------- STORY QUESTIONS ----------
+const EV=(...a)=>a;
+const STORIES={
+ taxi:{vi:'Taxi',en:'taxi',art:'taxi',make:taxiStory,t:['Đi taxi đến hồ Hoàn Kiếm','Taking a taxi to Hoàn Kiếm Lake','Tài xế đòi gấp đôi','The driver asks for double'],
+  q:[[
+   {q:'Lúc 8 giờ sáng, anh Minh đứng ở đâu?',o:['Ở gần ga Hà Nội','Ở hồ Hoàn Kiếm','Ở chợ Bến Thành','Ở sân bay'],a:0,full:'Lúc 8 giờ sáng, anh Minh đứng ở gần ga Hà Nội.',en:'At 8 a.m., Minh is standing near Hanoi Station.',why:'The first scene shows Minh next to the sign “GA HÀ NỘI”, and the clock shows 8:00.',no:{1:'Hoàn Kiếm Lake is where he goes, not where he starts.',2:'Bến Thành Market is in the bus story, in Saigon.',3:'There is no airport in this story.'}},
+   {q:'Đi taxi từ ga đến hồ mất bao lâu?',o:['15 phút','8 phút','3 cây số','80 nghìn'],a:0,full:'Đi taxi từ ga đến hồ mất 15 phút.',en:'The taxi ride from the station to the lake takes 15 minutes.',why:'The clock goes from 8:00 to 8:15, so the ride takes 15 minutes (mất 15 phút).',no:{1:'8 is the hour on the clock (8 giờ sáng), not the number of minutes.',2:'3 cây số is the distance (bao xa), but the question asks about time (bao lâu).',3:'80 nghìn is the price, not the time.'}},
+   {q:'Anh Minh làm gì để gọi taxi?',o:['Anh ấy vẫy tay.','Anh ấy gọi điện thoại.','Anh ấy mua vé.','Anh ấy đi bộ đến hồ.'],a:0,full:'Anh Minh vẫy tay để gọi taxi.',en:'Minh waves his hand to call a taxi.',why:'He raises his arm and waves – “vẫy taxi”.',no:{1:'He does not use his phone in this version of the story.',2:'You do not buy a ticket for a taxi; you pay the driver.',3:'He goes to the lake by taxi, not on foot.'}}],
+   [
+   {q:'Lúc xuống xe, tài xế đòi bao nhiêu tiền?',o:['160 nghìn','80 nghìn','100 nghìn','16 nghìn'],a:0,full:'Lúc xuống xe, tài xế đòi 160 nghìn.',en:'When Minh gets out, the driver demands 160,000.',why:'The red price tag shows 160.000đ – double (gấp đôi) the price at the start.',no:{1:'80 nghìn was the price agreed at the start; the driver later asks for more.',2:'100 nghìn does not appear in the story.',3:'16 nghìn is far too little: một trăm sáu mươi nghìn = 160,000.'}},
+   {q:'Vì sao anh Minh không đồng ý trả 160 nghìn?',o:['Vì lúc đầu giá chỉ là 80 nghìn.','Vì anh ấy không có tiền.','Vì taxi đi chậm quá.','Vì anh ấy muốn đi xe buýt.'],a:0,full:'Anh Minh không đồng ý vì lúc đầu giá chỉ là 80 nghìn.',en:'Minh does not agree because at the start the price was only 80,000.',why:'“vì” = because. The agreed price was 80,000, so 160,000 is unfair.',no:{1:'He does have money – he pays 80,000 at the end.',2:'The speed of the taxi is never a problem in the story.',3:'There is no bus in this story.'}},
+   {q:'Khi tài xế đòi gấp đôi, anh Minh làm gì?',o:['Anh ấy dọa gọi cảnh sát.','Anh ấy trả 160 nghìn.','Anh ấy chạy đi.','Anh ấy gọi taxi khác.'],a:0,full:'Khi tài xế đòi gấp đôi, anh Minh dọa gọi cảnh sát.',en:'When the driver asks for double, Minh threatens to call the police.',why:'He takes out his phone and “113” (the police number) appears – dọa gọi cảnh sát.',no:{1:'He refuses to pay 160,000; in the end he pays only 80,000.',2:'He does not run away – he stays and pays the right price.',3:'He does not call another taxi.'}}]],
+  ord:[[['Anh Minh vẫy taxi.','Minh waves down a taxi.'],['Tài xế nói giá là 80 nghìn.','The driver says the price is 80,000.'],['Taxi chạy đến hồ Hoàn Kiếm.','The taxi drives to Hoàn Kiếm Lake.'],['Anh Minh trả tiền và xuống xe.','Minh pays and gets out.']],'First he calls the taxi, then he asks the price, then they drive, and at the end he pays and gets out.',
+       [['Taxi đến hồ Hoàn Kiếm.','The taxi arrives at Hoàn Kiếm Lake.'],['Tài xế đòi 160 nghìn.','The driver demands 160,000.'],['Anh Minh dọa gọi cảnh sát.','Minh threatens to call the police.'],['Tài xế chỉ lấy 80 nghìn.','The driver takes only 80,000.']],'They arrive, the driver asks too much, Minh fights back, and in the end the driver accepts the right price.']},
+ ferry:{vi:'Phà',en:'ferry',art:'ferry',make:ferryStory,t:['Đi phà qua sông','Crossing the river by ferry','Phà bị chìm!','The ferry sinks!'],
+  q:[[
+   {q:'Mấy giờ phà cập bến Cát Lái?',o:['6 giờ 35','6 giờ 30','6 giờ 55','7 giờ 10'],a:0,full:'Phà cập bến Cát Lái lúc 6 giờ 35.',en:'The ferry docks at Cát Lái at 6:35.',why:'When the ferry arrives, the clock shows 6:35.',no:{1:'At 6:30 the girls are still waiting – the ferry has not come yet.',2:'6:55 is when the ferry docks at Nhơn Trạch, on the other side.',3:'7:10 is not in this version of the story.'}},
+   {q:'Vé phà giá bao nhiêu?',o:['5 nghìn đồng','15 nghìn đồng','2 nghìn đồng','50 nghìn đồng'],a:0,full:'Vé phà giá 5 nghìn đồng.',en:'A ferry ticket costs 5,000 dong.',why:'The sign by the pier says “Vé: 5.000đ”.',no:{1:'15 is the number of minutes the crossing takes.',2:'2 is the width of the river in kilometres.',3:'50 nghìn would be “năm mươi nghìn” – the sign says năm nghìn (5,000).'}},
+   {q:'Đi phà từ Cát Lái sang Nhơn Trạch mất bao lâu?',o:['15 phút','2 cây số','35 phút','5 phút'],a:0,full:'Đi phà từ Cát Lái sang Nhơn Trạch mất 15 phút.',en:'The ferry from Cát Lái to Nhơn Trạch takes 15 minutes.',why:'The ferry leaves at 6:40 and docks at 6:55: 15 minutes.',no:{1:'2 cây số is a distance, but “bao lâu” asks for time.',2:'35 comes from 6:35, the time the ferry arrives at Cát Lái.',3:'5 comes from the ticket price (5.000đ).'}}],
+   [
+   {q:'Đi được nửa đường thì chuyện gì xảy ra?',o:['Trời có bão và phà bị chìm.','Phà hết xăng.','Phà quay lại Cát Lái.','Hai cô gái xuống phà.'],a:0,full:'Đi được nửa đường thì trời có bão và phà bị chìm.',en:'Halfway across, a storm comes and the ferry sinks.',why:'The sky gets dark, it rains, the ferry tilts and then sinks.',no:{1:'The ferry does not run out of fuel – the problem is the storm.',2:'The ferry does not go back; it sinks in the middle of the river.',3:'They fall into the water; they do not get off normally.'}},
+   {q:'Ai cứu hai cô gái?',o:['Người cứu hộ','Tài xế taxi','Cảnh sát','Người bán vé'],a:0,full:'Người cứu hộ cứu hai cô gái.',en:'The rescuer saves the two girls.',why:'A rescue boat (thuyền cứu hộ) comes and the rescuer pulls them out.',no:{1:'The taxi driver is in a different story.',2:'There are no police in this story.',3:'The ticket seller does not appear on the river.'}},
+   {q:'Người cứu hộ ném cái gì cho hai cô gái?',o:['Phao cứu sinh','Mũ bảo hiểm','Vé phà','Điện thoại'],a:0,full:'Người cứu hộ ném phao cứu sinh cho hai cô gái.',en:'The rescuer throws life rings to the two girls.',why:'The orange-and-white rings are phao cứu sinh (life rings).',no:{1:'A helmet is in the Grab story.',2:'A ticket cannot help someone in the water.',3:'He does not throw a phone.'}}]],
+  ord:[[['Hai cô gái đứng chờ phà.','The two girls wait for the ferry.'],['Phà cập bến Cát Lái.','The ferry docks at Cát Lái.'],['Hai cô gái mua vé và lên phà.','The girls buy tickets and board the ferry.'],['Phà cập bến Nhơn Trạch.','The ferry docks at Nhơn Trạch.']],'They wait, the ferry comes, they board, and the ferry crosses to the other side.',
+       [['Trời có bão, sóng rất to.','A storm comes and the waves are very big.'],['Phà bị nghiêng rồi chìm.','The ferry tilts and then sinks.'],['Hai cô gái kêu cứu.','The two girls call for help.'],['Thuyền cứu hộ đưa họ vào bờ.','The rescue boat takes them to the shore.']],'First the storm, then the ferry sinks, then the girls call for help, and finally they are rescued.']},
+ bus:{vi:'Xe buýt',en:'bus',art:'bus',make:busStory,t:['Đi xe buýt đến chợ Bến Thành','Taking the bus to Bến Thành Market','Lên nhầm xe buýt','Getting on the wrong bus'],
+  q:[[
+   {q:'Tom đi xe buýt số mấy?',o:['Số 03','Số 30','Số 13','Số 7'],a:0,full:'Tom đi xe buýt số 03.',en:'Tom takes bus number 03.',why:'The woman shows him bus 03, and the green bus with “03” arrives.',no:{1:'Careful: 30 (ba mươi) is a different bus – it is in the Challenge story.',2:'Bus 13 does not appear.',3:'7 is the ticket price (7.000đ), not the bus number.'}},
+   {q:'Vé xe buýt giá bao nhiêu?',o:['7 nghìn đồng','3 nghìn đồng','70 nghìn đồng','20 nghìn đồng'],a:0,full:'Vé xe buýt giá 7 nghìn đồng.',en:'The bus ticket costs 7,000 dong.',why:'The price tag says “Vé: 7.000đ”.',no:{1:'3 comes from the bus number 03.',2:'70 nghìn would be bảy mươi nghìn – far too much for a city bus.',3:'20 is the number of minutes the ride takes.'}},
+   {q:'Đi xe buýt từ trạm đến chợ mất bao lâu?',o:['20 phút','10 phút','5 cây số','7 nghìn'],a:0,full:'Đi xe buýt từ trạm đến chợ mất 20 phút.',en:'The bus ride from the stop to the market takes 20 minutes.',why:'The bus leaves at 7:10 and arrives at 7:30: 20 minutes.',no:{1:'10 comes from 7:10, the time the bus arrives at the stop.',2:'5 cây số is the distance, but the question asks about time.',3:'7 nghìn is the ticket price.'}}],
+   [
+   {q:'Tom lên xe số mấy?',o:['Số 30','Số 03','Số 13','Số 7'],a:0,full:'Tom lên nhầm xe số 30.',en:'Tom gets on bus number 30 by mistake.',why:'The bus is blue with “30” – Tom lên nhầm xe (gets on the wrong bus).',no:{1:'03 is the right bus for Bến Thành, but Tom does not take it at first.',2:'Bus 13 does not appear.',3:'There is no bus number 7.'}},
+   {q:'Vì sao Tom lên nhầm xe?',o:['Vì Tom rất vội và không nhìn số xe.','Vì xe số 03 không chạy.','Vì phụ xe gọi Tom lên xe.','Vì Tom muốn đi sân bay.'],a:0,full:'Tom lên nhầm xe vì Tom rất vội và không nhìn số xe.',en:'Tom gets on the wrong bus because he is in a hurry and does not look at the number.',why:'The subtitles say “Hôm nay Tom rất vội” and “Tom không nhìn số xe”.',no:{1:'Bus 03 does run – it comes at 7:35.',2:'Nobody calls Tom onto the bus.',3:'Tom wants to go to the market, not to the airport.'}},
+   {q:'Phụ xe khuyên Tom làm gì?',o:['Xuống ở trạm sau và đi xe số 03.','Đi đến sân bay.','Đi taxi về nhà.','Ngồi trên xe đến chiều.'],a:0,full:'Phụ xe khuyên Tom xuống ở trạm sau và đi xe số 03.',en:'The conductor advises Tom to get off at the next stop and take bus 03.',why:'khuyên = advise. He tells Tom to get off, cross the street and take bus 03.',no:{1:'Tom does not want to go to the airport.',2:'Nobody mentions a taxi.',3:'Staying on the bus would take him further away.'}}]],
+  ord:[[['Tom đợi xe buýt ở trạm.','Tom waits at the bus stop.'],['Một chị chỉ cho Tom xe số 03.','A woman shows Tom bus 03.'],['Tom lên xe và mua vé.','Tom gets on and buys a ticket.'],['Tom xuống xe ở chợ Bến Thành.','Tom gets off at Bến Thành Market.']],'He waits, gets help, gets on and pays, and finally arrives.',
+       [['Tom lên nhầm xe số 30.','Tom gets on bus 30 by mistake.'],['Tom thấy biển chỉ đường đến sân bay.','Tom sees a sign to the airport.'],['Tom xuống xe ở trạm sau.','Tom gets off at the next stop.'],['Tom lên đúng xe số 03.','Tom gets on the right bus, 03.']],'He makes the mistake, notices it, gets off, and then takes the right bus.']},
+ grab:{vi:'Xe ôm Grab',en:'motorbike taxi',art:'xeom',make:grabStory,t:['Đi xe ôm Grab đến trường','Taking a Grab bike to university','Xe bị thủng lốp','A flat tyre'],
+  q:[[
+   {q:'Linh đặt xe bằng gì?',o:['Bằng điện thoại','Bằng máy tính','Bằng cách vẫy tay','Bằng cách hỏi bạn'],a:0,full:'Linh đặt xe bằng điện thoại.',en:'Linh books the ride with her phone.',why:'The Grab app is open on her phone in the first scene.',no:{1:'There is no computer in the story.',2:'Waving is how Minh calls a taxi in the taxi story.',3:'She does not ask a friend.'}},
+   {q:'Anh Hùng đưa cho Linh cái gì?',o:['Mũ bảo hiểm','Vé xe','Điện thoại','Tiền'],a:0,full:'Anh Hùng đưa cho Linh mũ bảo hiểm.',en:'Hùng gives Linh a helmet.',why:'The green helmet moves from Hùng to Linh, and she puts it on (đội mũ bảo hiểm).',no:{1:'There are no tickets for a xe ôm.',2:'Linh already has her own phone.',3:'Linh pays Hùng – he does not give her money.'}},
+   {q:'Linh trả bao nhiêu tiền?',o:['25 nghìn','15 nghìn','4 nghìn','32 nghìn'],a:0,full:'Linh trả 25 nghìn qua ứng dụng.',en:'Linh pays 25,000 through the app.',why:'The app shows “Đã thanh toán: 25.000đ”.',no:{1:'15 is the number of minutes the ride takes.',2:'4 is the distance in kilometres.',3:'32 comes from the arrival time, 7:32.'}}],
+   [
+   {q:'Xe máy bị làm sao?',o:['Xe bị thủng lốp.','Xe bị hết xăng.','Xe bị hỏng đèn.','Xe bị mất.'],a:0,full:'Xe máy bị thủng lốp.',en:'The motorbike has a flat tyre.',why:'There is a “BỤP!” sound and the bike stops: thủng lốp (flat tyre).',no:{1:'hết xăng = out of petrol – not the problem here.',2:'hỏng đèn = broken light – not in the story.',3:'bị mất = lost or stolen – the bike is still there.'}},
+   {q:'Vá lốp mất bao lâu và giá bao nhiêu?',o:['10 phút, 30 nghìn','30 phút, 10 nghìn','15 phút, 30 nghìn','10 phút, 200 nghìn'],a:0,full:'Vá lốp mất 10 phút và giá 30 nghìn.',en:'Patching the tyre takes 10 minutes and costs 30,000.',why:'The clock moves from 7:36 to 7:46 and the price tag shows 30.000đ.',no:{1:'The numbers are swapped: 10 is the minutes and 30 is the price.',2:'15 phút is how late Linh is for class, not the repair time.',3:'200 is the distance to the shop (200 mét), not the price.'}},
+   {q:'Vì sao Linh đến lớp muộn?',o:['Vì xe bị thủng lốp.','Vì Linh ngủ dậy muộn.','Vì Linh lên nhầm xe.','Vì trời mưa to.'],a:0,full:'Linh đến lớp muộn vì xe bị thủng lốp.',en:'Linh is late for class because the motorbike had a flat tyre.',why:'The repair takes time, so she arrives at 8:15 instead of before 8:00.',no:{1:'She leaves at 7:30, in good time – the problem happens on the road.',2:'Getting on the wrong bus is Tom’s story.',3:'It does not rain in this story.'}}]],
+  ord:[[['Linh đặt xe Grab trên điện thoại.','Linh books a Grab on her phone.'],['Anh Hùng đến đón Linh.','Hùng comes to pick Linh up.'],['Xe rẽ trái ở ngã tư.','The bike turns left at the crossroads.'],['Linh đến trường và trả tiền qua ứng dụng.','Linh arrives and pays through the app.']],'She books, the driver arrives, they ride, and she pays at the end.',
+       [['Xe bị thủng lốp.','The bike gets a flat tyre.'],['Anh Hùng dắt xe đến tiệm sửa xe.','Hùng pushes the bike to the repair shop.'],['Thợ sửa xe vá lốp.','The mechanic patches the tyre.'],['Linh đến lớp muộn 15 phút.','Linh is 15 minutes late for class.']],'The problem, the walk to the shop, the repair, and the result.']}
+};
+const NAMES={};
+const VDESC={'xe máy':'a motorbike, the most common vehicle in Vietnam','xe đạp':'a bicycle – you pedal it','ô tô':'a private car','taxi':'a taxi – a car you pay to ride in','xe buýt':'a city bus that stops at bus stops','xe khách':'a coach that travels between cities','xe ôm':'a motorbike taxi – you ride behind the driver','tàu hỏa / xe lửa':'a train that runs on rails','máy bay':'an airplane that flies','thuyền':'a small boat','phà':'a ferry that carries people and vehicles across a river','đi bộ':'walking on foot, with no vehicle'};
+const CONNECT=[['Đầu tiên','First'],['Sau đó','After that'],['Lúc đó','At that moment'],['Bỗng nhiên','Suddenly'],['Vì vậy','So, therefore'],['Cuối cùng','Finally']];
+
+// ---------- HELPERS ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let viVoice=null,hasSpeech='speechSynthesis' in window;
+function loadVoices(){try{const v=speechSynthesis.getVoices();viVoice=v.find(x=>/^vi/i.test(x.lang))||null;document.querySelectorAll('.novoice').forEach(n=>n.hidden=!!viVoice)}catch(e){}}
+if(hasSpeech){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function speak(t){if(!hasSpeech)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(viVoice)u.voice=viVoice;u.rate=.88;speechSynthesis.speak(u)}catch(e){}}
+const speaking=()=>{try{return hasSpeech&&(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+const sayBtn=t=>`<button class="say" data-say="${esc(t)}" aria-label="Listen: ${esc(t)}" title="Listen">${SPK}</button>`;
+const blank=s=>esc(s).replace(/___/g,'<span style="display:inline-block;min-width:60px;border-bottom:3px solid var(--teal)">&nbsp;</span>');
+
+function scoreBox(){const el=document.createElement('div');el.className='score';let c=0,n=0;el.textContent='Score: 0';return {el,add(ok){n++;if(ok)c++;el.textContent=`Score: ${c} / ${n} correct on first try`}}}
+
+// multiple choice with full feedback
+function mcq(q,num,score,opt={}){
+ const box=document.createElement('div');box.className='box q';
+ const order=shuffle(q.o.map((_,i)=>i));let sel=null,tried=false;
+ const pic=opt.pic;
+ box.innerHTML=`<div class="qn">${opt.label||'Question '+num}</div><div class="qt">${opt.head||blank(q.q)}</div><div class="opts">${order.map(i=>`<button class="opt${pic?' pic':''}" data-i="${i}" aria-pressed="false">${pic?pic(i):esc(q.o[i])}</button>`).join('')}</div><div class="qa"><button class="btn pri chk">Check</button><button class="btn again" hidden>Try again</button></div><div class="fb" role="status"></div>`;
+ const fb=box.querySelector('.fb'),opts=[...box.querySelectorAll('.opt')];
+ opts.forEach(b=>b.onclick=()=>{if(box.dataset.done)return;sel=+b.dataset.i;opts.forEach(o=>o.setAttribute('aria-pressed',o===b))});
+ box.querySelector('.chk').onclick=()=>{
+  if(sel==null){fb.className='fb on no';fb.innerHTML='<p>Choose an answer first.</p>';return}
+  box.dataset.done=1;const ok=sel===q.a;if(!tried){score&&score.add(ok);tried=true}
+  opts.forEach(o=>{const i=+o.dataset.i;if(i===q.a)o.classList.add('right');else if(i===sel)o.classList.add('wrong')});
+  const A=esc(q.o[q.a]),Sx=esc(q.o[sel]);
+  const full=`<div class="full" style="display:flex;gap:8px;align-items:center">${sayBtn(q.full)}<span>${esc(q.full)}</span></div><div class="tr">${esc(q.en)}</div>`;
+  fb.className='fb on '+(ok?'ok':'no');
+  fb.innerHTML=ok?`<h4>✓ Correct!</h4>${full}<p><span class="lab">Explanation:</span> ${esc(q.why)}</p>`
+   :`<h4>✗ Not quite.</h4><p><span class="lab">Why “${Sx}” is wrong:</span> ${esc(q.no[sel])}</p><p><span class="lab">Why “${A}” is correct:</span> ${esc(q.why)}</p>${full}`;
+  box.querySelector('.chk').hidden=true;box.querySelector('.again').hidden=false;
+ };
+ box.querySelector('.again').onclick=()=>{const n=mcq(q,num,score,opt);n.querySelectorAll('.opt').forEach(()=>{});box.replaceWith(n)};
+ if(pic)applyPoses(box);
+ return box;
+}
+// put items in order
+function orderEx(cfg,num,score){
+ const box=document.createElement('div');box.className='box q';
+ const items=cfg.items;let pool;do{pool=shuffle(items.map((_,i)=>i))}while(items.length>1&&pool.every((v,i)=>v===i));
+ let ans=[],tried=false;
+ box.innerHTML=`<div class="qn">${cfg.label||'Sentence '+num}</div><div class="qt">${cfg.prompt}</div><div class="hint">Tap the pieces in the right order. Tap a piece in your answer to remove it.</div><div class="chips ans"></div><div class="chips pool"></div><div class="qa"><button class="btn pri chk">Check</button><button class="btn again" hidden>Try again</button></div><div class="fb" role="status"></div>`;
+ const A=box.querySelector('.ans'),Pl=box.querySelector('.pool'),fb=box.querySelector('.fb');
+ const chip=i=>`<button class="chip${cfg.lines?' line':''}" data-i="${i}">${cfg.show(items[i])}</button>`;
+ const draw=()=>{A.innerHTML=ans.map(chip).join('');Pl.innerHTML=pool.filter(i=>!ans.includes(i)).map(chip).join('')};
+ draw();
+ Pl.onclick=e=>{const b=e.target.closest('.chip');if(!b||box.dataset.done)return;ans.push(+b.dataset.i);draw()};
+ A.onclick=e=>{const b=e.target.closest('.chip');if(!b||box.dataset.done)return;ans=ans.filter(i=>i!==+b.dataset.i);draw()};
+ box.querySelector('.chk').onclick=()=>{
+  if(ans.length<items.length){fb.className='fb on no';fb.innerHTML='<p>Use all the pieces first.</p>';return}
+  box.dataset.done=1;const ok=ans.every((v,i)=>v===i);if(!tried){score&&score.add(ok);tried=true}
+  fb.className='fb on '+(ok?'ok':'no');
+  if(ok)fb.innerHTML=`<h4>✓ Correct!</h4>${cfg.correct()}<p><span class="lab">Explanation:</span> ${esc(cfg.why)}</p>`;
+  else{const k=ans.findIndex((v,i)=>v!==i);fb.innerHTML=`<h4>✗ Not quite.</h4><p><span class="lab">Your order:</span> ${cfg.yours(ans)}</p><p><span class="lab">Why it is wrong:</span> position ${k+1} should be “${esc(cfg.plain(items[k]))}”, but you put “${esc(cfg.plain(items[ans[k]]))}” there.</p><p><span class="lab">Why the correct order works:</span> ${esc(cfg.why)}</p>${cfg.correct()}`}
+  box.querySelector('.chk').hidden=true;box.querySelector('.again').hidden=false;
+ };
+ box.querySelector('.again').onclick=()=>box.replaceWith(orderEx(cfg,num,score));
+ return box;
+}
+const wordOrder=(o,n,score)=>{const full=o.w.join(' ')+o.end;return orderEx({items:o.w,prompt:`Make a sentence: <span style="color:var(--teal)">${esc(o.en)}</span>`,show:esc,plain:x=>x,why:o.why,yours:a=>`“${esc(a.map(i=>o.w[i]).join(' ')+o.end)}”`,correct:()=>`<div class="full" style="display:flex;gap:8px;align-items:center">${sayBtn(full)}<span>${esc(full)}</span></div><div class="tr">${esc(o.en)}</div>`},n,score)};
+const eventOrder=(lines,why,score)=>orderEx({lines:1,label:'Put the events in order',items:lines,prompt:'What happens first, second, third and fourth?',show:l=>esc(l[0]),plain:l=>l[0],why,yours:a=>a.map(i=>'“'+esc(lines[i][0])+'”').join(' → '),correct:()=>`<p class="lab" style="margin-top:8px">Correct order:</p>${lines.map((l,i)=>`<div class="ex">${sayBtn(l[0])}<div><b>${i+1}. ${esc(l[0])}</b><i>${esc(l[1])}</i></div></div>`).join('')}`},1,score);
+
+// ---------- SCENE PLAYER ----------
+function buildScene(cfg){
+ const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 800 450');svg.setAttribute('class','scene');svg.setAttribute('role','img');
+ const bg=cfg.kind==='street'?streetBG():riverBG();
+ svg.innerHTML=bg.svg+'<g id="mid"></g>'+(bg.over||'')+'<g id="front"></g>'+
+  `<g id="map" style="display:none"><rect x="14" y="14" width="270" height="72" rx="12" fill="#fff" opacity=".94"/>${txt(30,40,13,esc(cfg.map?.from||''),'#0e7c86',700,'start')}${txt(268,40,13,esc(cfg.map?.to||''),'#c8372d',700,'end')}<line x1="40" y1="62" x2="258" y2="62" stroke="#d5d9df" stroke-width="6" stroke-linecap="round"/><line id="mapdone" x1="40" y1="62" x2="40" y2="62" stroke="#0e7c86" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="62" r="6" fill="#0e7c86"/><circle cx="258" cy="62" r="6" fill="#c8372d"/><circle id="mapdot" cx="40" cy="62" r="9" fill="#f6c431" stroke="#1d232b" stroke-width="2"/></g>`+
+  `<g id="clock" style="display:none"><rect x="296" y="14" width="168" height="72" rx="12" fill="#fff" opacity=".94"/><circle cx="332" cy="50" r="25" fill="#fff" stroke="#1d232b" stroke-width="3"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<circle cx="${(332+Math.sin(i*Math.PI/6)*20).toFixed(1)}" cy="${(50-Math.cos(i*Math.PI/6)*20).toFixed(1)}" r="${i%3?1.2:2}" fill="#1d232b"/>`).join('')}<line id="hh" x1="332" y1="50" x2="332" y2="36" stroke="#1d232b" stroke-width="4" stroke-linecap="round"/><line id="mh" x1="332" y1="50" x2="332" y2="30" stroke="#c8372d" stroke-width="2.5" stroke-linecap="round"/><circle cx="332" cy="50" r="3" fill="#1d232b"/><text id="ct" x="368" y="54" font-size="26" font-weight="800" fill="#1d232b" font-family="Be Vietnam Pro,sans-serif"></text><text id="cl" x="370" y="75" font-size="13" font-weight="600" fill="#5d6670" font-family="Be Vietnam Pro,sans-serif"></text></g>`+
+  `<g id="tags">${[0,1,2].map(()=>`<g style="display:none"><rect rx="10" height="38" stroke="#1d232b" stroke-width="2"/><text font-size="21" font-weight="800" fill="#1d232b" font-family="Be Vietnam Pro,sans-serif"></text></g>`).join('')}</g>`+
+  `<g id="app" style="display:none"><rect x="20" y="96" width="172" height="200" rx="20" fill="#1d232b"/><rect x="28" y="110" width="156" height="172" rx="12" fill="#fff"/><rect x="28" y="110" width="156" height="32" rx="12" fill="#00b14f"/><rect x="28" y="128" width="156" height="14" fill="#00b14f"/>${txt(106,132,15,'Grab')}${[0,1,2,3].map(i=>`<text class="al" x="40" y="${168+i*24}" font-size="13" font-weight="600" fill="#1d232b" font-family="Be Vietnam Pro,sans-serif"></text>`).join('')}</g>`+
+  `<text id="pop" text-anchor="middle" font-size="40" font-weight="800" fill="#c8372d" stroke="#fff" stroke-width="7" paint-order="stroke" font-family="Be Vietnam Pro,sans-serif"></text>`;
+ const $=s=>svg.querySelector(s),nodes={};
+ for(const ent of cfg.ents){
+  const g=document.createElementNS(NS,'g');g.dataset.id=ent.id;
+  g.innerHTML=ent.k==='per'?per(ent.o):ent.k==='use'?`<use href="#${ent.sym}" x="${-ent.w/2}" y="${-ent.h}" width="${ent.w}" height="${ent.h}"/>`:ent.k==='raw'?ent.m:'';
+  (ent.parent?nodes[ent.parent].g:ent.front?$('#front'):$('#mid')).appendChild(g);
+  nodes[ent.id]={g,p:g.querySelector('.per')};
+ }
+ const TC={y:'#f6c431',g:'#7fe0a0',r:'#ff9b8f'};
+ function draw(st){
+  bg.up(st,$);
+  for(const ent of cfg.ents){
+   const e=st.e[ent.id],n=nodes[ent.id];
+   let tx=e.x-(ent.world&&!ent.parent?st.scroll:0),ty=e.y,rot=e.rot;
+   if(e.move)ty+=Math.sin(st.t/45)*1.3;
+   if(e.bob){ty+=Math.sin(st.t/520+e.x*.01)*2*(1+st.wave*2.5);rot+=Math.sin(st.t/700)*1.2*(1+st.wave*3)}
+   n.g.setAttribute('transform',`translate(${tx.toFixed(1)},${ty.toFixed(1)}) rotate(${rot.toFixed(2)}) scale(${e.flip?-e.s:e.s},${e.s})`);
+   n.g.style.display=e.vis<=.01?'none':'';n.g.setAttribute('opacity',cl(e.vis));
+   if(n.p)pose(n.p,{ph:st.t/95,walk:e.walk,sit:e.sit,arm:e.arm,arm2:e.arm2,helmet:e.helmet,phone:e.phone});
+  }
+  const m=$('#map');if(st.map!=null&&cfg.map){m.style.display='';const x=L(40,258,cl(st.map));$('#mapdot').setAttribute('cx',x);$('#mapdone').setAttribute('x2',x)}else m.style.display='none';
+  const c=$('#clock');if(st.clock){c.style.display='';const h=Math.floor(st.clock.min/60),mi=st.clock.min%60,h12=h%12||12;
+   $('#ct').textContent=`${h12}:${String(mi).padStart(2,'0')}`;$('#cl').textContent=st.clock.lb;
+   const ha=(h%12+mi/60)*30*Math.PI/180,ma=mi*6*Math.PI/180;$('#hh').setAttribute('x2',(332+Math.sin(ha)*13).toFixed(1));$('#hh').setAttribute('y2',(50-Math.cos(ha)*13).toFixed(1));$('#mh').setAttribute('x2',(332+Math.sin(ma)*20).toFixed(1));$('#mh').setAttribute('y2',(50-Math.cos(ma)*20).toFixed(1))}else c.style.display='none';
+  [...$('#tags').children].forEach((g,i)=>{const t=st.tags[i];if(!t){g.style.display='none';return}g.style.display='';const w=t.t.length*12.5+26,x=Math.max(6,Math.min(794-w,t.x-w/2)),r=g.querySelector('rect'),tx=g.querySelector('text');r.setAttribute('x',x);r.setAttribute('y',t.y);r.setAttribute('width',w);r.setAttribute('fill',TC[t.c]);tx.setAttribute('x',x+13);tx.setAttribute('y',t.y+27);tx.textContent=t.t});
+  const ap=$('#app');if(st.app){ap.style.display='';ap.querySelectorAll('.al').forEach((t,i)=>{const s=st.app.l[i]||'';t.textContent=s;t.setAttribute('fill',s.startsWith('[')||/đ$/.test(s)?'#00a046':'#1d232b');t.setAttribute('font-size',/đ$/.test(s)?18:13)})}else ap.style.display='none';
+  const pp=$('#pop');if(st.pop){pp.style.display='';pp.setAttribute('x',st.pop.x);pp.setAttribute('y',st.pop.y);pp.textContent=st.pop.t}else pp.style.display='none';
+ }
+ return {svg,draw};
+}
+function stateAt(cfg,i,p,t){
+ const st={scroll:0,sky:cfg.sky||0,storm:cfg.storm||0,wave:0,rain:0,map:null,app:null,pop:null,clock:null,tags:[],t,e:{}};
+ for(const ent of cfg.ents)st.e[ent.id]=Object.assign({x:0,y:0,s:1,vis:1,rot:0,flip:false,walk:false,sit:false,arm:8,arm2:-8,helmet:false,phone:false,bob:false,move:false},JSON.parse(JSON.stringify(ent.init||{})));
+ for(let j=0;j<i;j++){const f=cfg.steps[j].f;if(f)f(1,st,st.e);reset(st)}
+ const f=cfg.steps[i].f;if(f)f(p,st,st.e);
+ return st;
+}
+function reset(st){for(const k in st.e){st.e[k].walk=false;st.e[k].move=false}st.pop=null;st.tags=[]}
+const dur=s=>s.d||Math.max(4200,s.cap.length*75+1200);
+
+let cur=null;
+const FS_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+function openStory(key,lvl){
+ const S0=STORIES[key],cfg=S0.make(lvl===1),host=document.getElementById('stage'),steps=cfg.steps;
+ host.innerHTML='';hasSpeech&&speechSynthesis.cancel();
+ const prev=cur&&cur.opts||{sub:true,en:false,voc:true,voice:false};
+ const wrap=document.createElement('div');wrap.className='player';
+ wrap.innerHTML=`<div class="ph"><h3>${esc(S0.t[lvl*2])}</h3><span class="lv${lvl?' hard':''}">${lvl?'Nâng cao · Challenge':'Đơn giản · Simple'}</span><span style="color:var(--mut)">${esc(S0.t[lvl*2+1])}</span></div>
+ <div class="stg"><div class="sbox"><div class="vc"></div></div><div class="sub" aria-live="polite"><span class="sv"></span><span class="se"></span></div>
+ <div class="prog"><i></i></div>
+ <div class="ctl"><button class="btn sm rs">↺ Restart</button><button class="btn sm pv">◀ Back</button><button class="btn sm pri pl">▶ Play</button><button class="btn sm nx">Next ▶</button><span class="cnt"></span><span class="grow"></span>
+ <label class="tog"><input type="checkbox" class="o-sub"> Phụ đề</label><label class="tog"><input type="checkbox" class="o-en"> English</label><label class="tog"><input type="checkbox" class="o-voc"> Từ mới</label><label class="tog"><input type="checkbox" class="o-voice"> Đọc</label>
+ <button class="btn sm ico fsb" aria-label="Full screen">${FS_ICON}<span>Toàn màn hình</span></button></div></div>
+ <details class="trans"><summary>Lời tường thuật · Full narration (for the teacher)</summary><div class="tlist"></div></details>
+ <div style="padding:8px 16px 12px" class="brand">Learn Vietnamese with Hà</div>`;
+ const sc=buildScene(cfg);wrap.querySelector('.sbox').prepend(sc.svg);
+ host.appendChild(wrap);
+ const q=s=>wrap.querySelector(s),stg=q('.stg');
+ const opts=Object.assign({},prev);
+ const syncOpts=()=>{q('.o-sub').checked=opts.sub;q('.o-en').checked=opts.en;q('.o-voc').checked=opts.voc;q('.o-voice').checked=opts.voice;stg.classList.toggle('nosub',!opts.sub);stg.classList.toggle('noen',!opts.en);stg.classList.toggle('novoc',!opts.voc)};
+ for(const k of ['sub','en','voc','voice'])q('.o-'+k).onchange=e=>{opts[k]=e.target.checked;syncOpts();if(k==='voice'&&!opts.voice)hasSpeech&&speechSynthesis.cancel()};
+ syncOpts();
+ q('.tlist').innerHTML=steps.map((s,i)=>`<div class="tl" data-i="${i}"><span class="who">${i+1}</span><div><div>${esc(s.cap)}</div><div class="en">${esc(s.en)}</div></div></div>`).join('');
+ cur={cfg,sc,i:0,p:0,t:0,playing:false,last:0,wrap,opts};
+ const enter=()=>{const s=steps[cur.i];q('.sv').textContent=s.cap;q('.se').textContent=s.en;
+  q('.vc').innerHTML=s.w.map(w=>`<div class="vw"><b>${esc(w[0])}</b><span>${esc(w[1])}</span></div>`).join('');
+  wrap.querySelectorAll('.tl').forEach(t=>t.classList.toggle('cur',+t.dataset.i===cur.i));q('.cnt').textContent=`${cur.i+1} / ${steps.length}`;
+  if(cur.playing&&opts.voice)speak(s.cap)};
+ cur.enter=enter;cur.btn=()=>{q('.pl').textContent=cur.playing?'❚❚ Pause':(cur.i===steps.length-1&&cur.p>=1?'↺ Play again':'▶ Play')};
+ const go=i=>{cur.i=Math.max(0,Math.min(steps.length-1,i));cur.p=0;enter();if(!cur.playing&&opts.voice)speak(steps[cur.i].cap)};
+ q('.pl').onclick=()=>{if(cur.i===steps.length-1&&cur.p>=1){cur.i=0;cur.p=0;cur.t=0}cur.playing=!cur.playing;if(cur.playing){cur.last=0;enter()}else hasSpeech&&speechSynthesis.cancel();cur.btn()};
+ q('.rs').onclick=()=>{cur.t=0;go(0);cur.btn()};q('.pv').onclick=()=>go(cur.i-1);q('.nx').onclick=()=>go(cur.i+1);
+ q('.tlist').onclick=e=>{const t=e.target.closest('.tl');if(t)go(+t.dataset.i)};
+ const fsOn=()=>document.fullscreenElement===stg||stg.classList.contains('fs');
+ const setFsLabel=()=>{q('.fsb span').textContent=fsOn()?'Thoát toàn màn hình':'Toàn màn hình'};
+ q('.fsb').onclick=async()=>{
+  if(fsOn()){if(document.fullscreenElement)try{await document.exitFullscreen()}catch(e){}stg.classList.remove('fs');document.body.classList.remove('lock');setFsLabel();return}
+  let ok=false;try{if(stg.requestFullscreen){await stg.requestFullscreen();ok=true}}catch(e){}
+  if(!ok){stg.classList.add('fs');document.body.classList.add('lock')}setFsLabel()};
+ document.addEventListener('fullscreenchange',setFsLabel);
+ stg.addEventListener('keydown',e=>{if(e.key==='Escape'&&stg.classList.contains('fs')){stg.classList.remove('fs');document.body.classList.remove('lock');setFsLabel()}});
+ enter();cur.btn();
+ // retell
+ const words=[];steps.forEach(s=>s.w.forEach(w=>{if(!words.some(x=>x[0]===w[0]))words.push(w)}));
+ const rt=document.createElement('div');rt.className='box retell';
+ rt.innerHTML=`<h3>Kể lại · Retell the story</h3><p class="hint" style="font-size:15px">Watch the film, then tell the story in your own words. Use the questions, the new words and the linking words below.</p>
+ <div class="rcols"><div><h4>Câu hỏi gợi ý · Guide questions</h4><ol class="gq"><li>Ai? <i>Who is in the story?</i></li><li>Mấy giờ? Ở đâu? <i>What time is it? Where are they?</i></li><li>Họ muốn đi đâu? Đi bằng gì? <i>Where do they want to go? By what?</i></li><li>Chuyện gì xảy ra? <i>What happens?</i></li><li>Mất bao lâu? Giá bao nhiêu? <i>How long does it take? How much does it cost?</i></li><li>Cuối cùng thế nào? <i>How does it end?</i></li></ol>
+ <h4>Từ nối · Linking words</h4><div class="wchips">${CONNECT.map(c=>`<span><b>${esc(c[0])}</b> ${esc(c[1])}</span>`).join('')}</div></div>
+ <div><h4>Từ mới trong phim · New words in the film</h4><div class="wchips">${words.map(w=>`<span><b>${esc(w[0])}</b> ${esc(w[1])}</span>`).join('')}</div></div></div>
+ <button class="btn showm">Show a model retelling</button><div class="model" hidden><div style="display:flex;gap:8px;align-items:flex-start">${sayBtn(steps.map(s=>s.cap).join(' '))}<p class="mv">${esc(steps.map(s=>s.cap).join(' '))}</p></div><p class="me">${esc(steps.map(s=>s.en).join(' '))}</p><p class="hint">Explanation: the model tells the events in order, gives the times, places and prices from the film, and uses short, simple sentences. Your own retelling can use different words.</p></div>`;
+ rt.querySelector('.showm').onclick=e=>{const m=rt.querySelector('.model');m.hidden=!m.hidden;e.target.textContent=m.hidden?'Show a model retelling':'Hide the model retelling'};
+ // exercises
+ const sb=scoreBox(),h=document.createElement('h3');h.className='ex-h';h.textContent='Bài tập · Exercises for this film';
+ const list=document.createElement('div');list.className='qlist';
+ S0.q[lvl].forEach((qq,i)=>list.appendChild(mcq(qq,i+1,sb)));
+ list.appendChild(eventOrder(S0.ord[lvl*2],S0.ord[lvl*2+1],sb));
+ host.append(rt,h,sb.el,list);
+ document.querySelectorAll('.pk').forEach(k=>{k.classList.toggle('on',k.dataset.k===key);k.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',k.dataset.k===key&&+b.dataset.l===lvl))});
+}
+function frame(now){
+ if(cur&&document.body.contains(cur.wrap)){
+  const dt=cur.last?Math.min(64,now-cur.last):16;cur.last=now;
+  if(cur.playing){cur.t+=dt;const s=cur.cfg.steps[cur.i];cur.p+=dt/dur(s);
+   if(cur.p>=1){cur.p=1;if(!(cur.opts.voice&&speaking())){if(cur.i<cur.cfg.steps.length-1){cur.i++;cur.p=0;cur.enter()}else{cur.playing=false;cur.btn()}}}}
+  cur.sc.draw(stateAt(cur.cfg,cur.i,cur.p,cur.t));
+  cur.wrap.querySelector('.prog i').style.width=((cur.i+cur.p)/cur.cfg.steps.length*100).toFixed(2)+'%';
+ }
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- SECTIONS ----------
+const TABS=[['words','Từ mới','New words'],['grammar','Ngữ pháp','Grammar'],['practice','Luyện tập','Practice'],['stories','Tình huống','Situations'],['reading','Bài đọc','Reading'],['talk','Nói và viết','Speaking & writing']];
+const tabsEl=document.getElementById('tabs');
+tabsEl.innerHTML=TABS.map(t=>`<button role="tab" data-v="${t[0]}" aria-selected="false">${t[1]}<small>${t[2]}</small></button>`).join('');
+function show(v){if(!TABS.some(t=>t[0]===v))v='words';TABS.forEach(t=>{document.getElementById('v-'+t[0]).classList.toggle('on',t[0]===v);tabsEl.querySelector(`[data-v="${t[0]}"]`).setAttribute('aria-selected',t[0]===v)});if(v!=='stories'&&cur){cur.playing=false;cur.btn&&cur.btn();hasSpeech&&speechSynthesis.cancel()}}
+tabsEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){location.hash=b.dataset.v}show(b.dataset.v);window.scrollTo({top:document.querySelector('.tabs').offsetTop,behavior:'smooth'})};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+// words
+const cardsEl=document.getElementById('cards');
+cardsEl.innerHTML=VOCAB.map((v,i)=>`<div class="card">${miniScene(v,true,v.g==='sky'?6:v.art==='walk'?11:v.art==='ferry'||v.art==='boat'?10:6+(i%3))}<div class="cb"><div class="row" style="align-items:center;justify-content:space-between"><span class="w">${esc(v.vi)}</span>${sayBtn(v.say||v.vi)}</div><div class="row"><button class="btn sm mb">Meaning</button></div><div class="mean"><div class="en">${esc(v.en)}</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px">${sayBtn(v.ex)}<div><b>${esc(v.ex)}</b><br><i>${esc(v.exEn)}</i></div></div></div></div></div>`).join('');
+applyPoses(cardsEl);
+cardsEl.onclick=e=>{const b=e.target.closest('.mb');if(b){const c=b.closest('.card');c.classList.toggle('open');b.textContent=c.classList.contains('open')?'Hide meaning':'Meaning'}};
+document.getElementById('hideVi').onchange=e=>cardsEl.classList.toggle('hide',e.target.checked);
+document.getElementById('useful').innerHTML=USEFUL.map(u=>`<tr><td>${esc(u[0])}</td><td>${esc(u[1])}</td><td style="width:50px">${sayBtn(u[0].replace(/\(.*?\)|↔/g,' '))}</td></tr>`).join('');
+
+// grammar
+document.getElementById('gram').innerHTML=GRAM.map(g=>`<div class="box g"><h3>${esc(g.t)}</h3><div class="formula">${g.f.map(f=>`<span class="${f[1]||''}">${esc(f[0])}</span>`).join('')}</div>${g.ex.map(x=>`<div class="ex">${sayBtn(x[0])}<div><b>${esc(x[0])}</b><i>${esc(x[1])}</i></div></div>`).join('')}<div class="note">${g.n}</div></div>`).join('');
+
+// practice
+const PT=[['listen','Nghe và chọn · Listen'],['fill','Điền từ · Fill in'],['order','Sắp xếp câu · Word order']];
+const ptabs=document.getElementById('ptabs'),pbody=document.getElementById('pbody');
+ptabs.innerHTML=PT.map(p=>`<button data-p="${p[0]}" aria-pressed="false">${p[1]}</button>`).join('');
+function listenRound(){
+ const sb=scoreBox(),host=document.createElement('div'),pick=shuffle(VOCAB.map((_,i)=>i)).slice(0,8);let k=0;
+ host.innerHTML=`<p class="novoice hint" ${viVoice?'hidden':''}>No Vietnamese voice was found on this device. Press “Show the word” to read it instead.</p>`;host.appendChild(sb.el);
+ const slot=document.createElement('div');slot.style.marginTop='14px';host.appendChild(slot);
+ const next=()=>{
+  if(k>=pick.length){slot.innerHTML=`<div class="box"><h3 style="font-size:22px">Finished!</h3><p>${esc(sb.el.textContent)}</p><button class="btn pri">Play again</button></div>`;slot.querySelector('button').onclick=()=>pbodyShow('listen');return}
+  const t=pick[k],others=shuffle(VOCAB.map((_,i)=>i).filter(i=>i!==t)).slice(0,3),o=[t,...others];
+  const v=VOCAB[t],q={o:o.map(i=>VOCAB[i].vi),a:0,full:v.ex,en:v.exEn,why:`You heard “${v.vi}”, which means ${v.en}: ${VDESC[v.vi]}.`,no:{}};
+  o.forEach((vi,j)=>{if(j)q.no[j]=`“${VOCAB[vi].vi}” means ${VOCAB[vi].en} – ${VDESC[VOCAB[vi].vi]}. It sounds different from “${v.vi}”.`});
+  const head=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri ico" data-say="${esc(v.say||v.vi)}">${SPK} Listen</button><button class="btn sm reveal">Show the word</button><span class="word" hidden style="font-size:22px;font-weight:700">${esc(v.vi)}</span></div>`;
+  const box=mcq(q,k+1,sb,{label:`Word ${k+1} of ${pick.length} · Listen and choose the picture`,head,pic:j=>miniScene(VOCAB[o[j]],false)});
+  box.querySelector('.reveal').onclick=()=>{box.querySelector('.word').hidden=false};
+  const nb=document.createElement('button');nb.className='btn';nb.textContent='Next word →';nb.onclick=()=>{k++;next()};box.querySelector('.qa').appendChild(nb);
+  slot.innerHTML='';slot.appendChild(box);
+  if(k>0)speak(v.say||v.vi);
+ };
+ next();return host;
+}
+function pbodyShow(p){
+ ptabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));pbody.innerHTML='';
+ if(p==='listen'){pbody.appendChild(listenRound());return}
+ const sb=scoreBox(),list=document.createElement('div');list.className='qlist';pbody.append(sb.el,list);list.style.marginTop='14px';
+ if(p==='fill')FILL.forEach((q,i)=>list.appendChild(mcq(q,i+1,sb)));
+ else ORDER.forEach((o,i)=>list.appendChild(wordOrder(o,i+1,sb)));
+}
+ptabs.onclick=e=>{const b=e.target.closest('button');if(b)pbodyShow(b.dataset.p)};
+pbodyShow('fill');
+
+// stories picker
+const pk=document.getElementById('picker');
+pk.innerHTML=Object.entries(STORIES).map(([k,s])=>`<div class="pk" data-k="${k}">${miniScene({art:s.art,g:k==='ferry'?'water':'road',en:s.en},true,k==='ferry'?10:7)}<h3>${esc(s.vi)} <small>· ${esc(s.en)}</small></h3><div class="row"><button class="btn sm" data-l="0" aria-pressed="false">Đơn giản<br><small>Simple</small></button><button class="btn sm" data-l="1" aria-pressed="false">Nâng cao<br><small>Challenge</small></button></div></div>`).join('');
+applyPoses(pk);
+pk.onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;openStory(b.closest('.pk').dataset.k,+b.dataset.l);document.getElementById('stage').scrollIntoView({behavior:'smooth',block:'start'})};
+openStory('taxi',0);
+
+// reading
+const READS=[
+ {id:'A',lvl:'A1',t:'Anh Nam đi làm',tEn:'Nam goes to work',vi:READ.vi,en:READ.en,q:READ.q},
+ {id:'B',lvl:'A2',t:'Chị Lan đi làm bằng tàu điện',tEn:'Lan takes the metro to work',
+  vi:['Chị Lan là nhân viên văn phòng ở Hà Nội. Nhà chị ở quận Hà Đông, còn công ty ở quận Đống Đa. Từ nhà chị đến công ty khoảng 12 cây số. Trước đây, chị thường đi làm bằng xe máy. Nhưng vào giờ cao điểm, đường rất đông và hay bị tắc đường, nên chị thường mất gần một tiếng.',
+   'Từ năm ngoái, chị Lan bắt đầu đi tàu điện trên cao. Mỗi sáng, chị đi bộ năm phút đến ga, rồi đi tàu đến ga Cát Linh. Đi tàu chỉ mất khoảng 25 phút. Từ ga Cát Linh đến công ty, chị đi bộ thêm mười phút. Tàu sạch sẽ, mát và không bị tắc đường. Chị có thể đọc sách hoặc nghe nhạc trên tàu.',
+   'Tuy nhiên, những hôm trời mưa to, chị vẫn phải đi taxi. Đi taxi đắt hơn nhiều, khoảng 200 nghìn đồng, nhưng chị không bị ướt.'],
+  en:['Lan is an office worker in Hanoi. Her house is in Hà Đông district, while her company is in Đống Đa district. From her house to the company is about 12 kilometres. Before, she usually went to work by motorbike. But at rush hour the roads are very crowded and often jammed, so it usually took her nearly an hour.',
+   'Since last year, Lan has started taking the elevated metro. Every morning she walks five minutes to the station, then takes the train to Cát Linh station. The train ride only takes about 25 minutes. From Cát Linh station to the company she walks another ten minutes. The train is clean and cool, and there are no traffic jams. She can read a book or listen to music on the train.',
+   'However, on days when it rains heavily, she still has to take a taxi. A taxi is much more expensive, about 200,000 dong, but she does not get wet.'],
+  q:[
+   {q:'Từ nhà chị Lan đến công ty bao xa?',o:['Khoảng 12 cây số','Khoảng 25 phút','Khoảng 5 phút','Khoảng 200 nghìn đồng'],a:0,full:'Từ nhà chị Lan đến công ty khoảng 12 cây số.',en:'From Lan’s house to the company is about 12 kilometres.',why:'“bao xa” asks for a distance, and the text says “khoảng 12 cây số”.',no:{1:'25 phút is the time the train takes – a time, not a distance.',2:'5 phút is how long she walks to the station.',3:'200 nghìn đồng is the price of a taxi.'}},
+   {q:'Trước đây, vì sao chị Lan mất gần một tiếng để đi làm?',o:['Vì giờ cao điểm đường đông và hay bị tắc đường.','Vì xe máy của chị bị hỏng.','Vì chị đi bộ đến công ty.','Vì trời hay mưa to.'],a:0,full:'Trước đây, chị Lan mất gần một tiếng vì giờ cao điểm đường đông và hay bị tắc đường.',en:'Before, it took Lan nearly an hour because at rush hour the roads were crowded and often jammed.',why:'The text links the long time to rush hour with “nên” (so): đường rất đông và hay bị tắc đường, nên chị thường mất gần một tiếng.',no:{1:'The text never says her motorbike was broken.',2:'Before, she went by motorbike; she only walks short parts now (to and from the stations).',3:'Rain is about the taxi in the last paragraph, not the reason for the long trip.'}},
+   {q:'Bây giờ chị Lan thường đi làm bằng gì?',o:['Bằng tàu điện trên cao','Bằng xe máy','Bằng taxi','Bằng xe buýt'],a:0,full:'Bây giờ chị Lan thường đi làm bằng tàu điện trên cao.',en:'Now Lan usually goes to work by elevated metro.',why:'“Từ năm ngoái, chị Lan bắt đầu đi tàu điện trên cao” – since last year she takes the metro.',no:{1:'Xe máy is what she used before (trước đây), not now.',2:'She only takes a taxi on days of heavy rain, not usually.',3:'The bus is not mentioned in the text.'}},
+   {q:'Mỗi ngày, chị Lan đi bộ tất cả bao nhiêu phút?',o:['15 phút','5 phút','10 phút','25 phút'],a:0,full:'Mỗi ngày, chị Lan đi bộ tất cả 15 phút.',en:'Every day Lan walks 15 minutes in total.',why:'She walks 5 minutes to the station and 10 more minutes (thêm mười phút) to the company: 5 + 10 = 15. “tất cả” = in total.',no:{1:'5 minutes is only the walk to the first station.',2:'10 minutes is only the walk from Cát Linh station to the company.',3:'25 minutes is the train ride, not walking.'}},
+   {q:'Vì sao những hôm trời mưa to, chị Lan đi taxi?',o:['Vì chị không muốn bị ướt.','Vì đi taxi rẻ hơn.','Vì tàu không chạy khi trời mưa.','Vì taxi nhanh hơn tàu.'],a:0,full:'Những hôm trời mưa to, chị Lan đi taxi vì chị không muốn bị ướt.',en:'On days of heavy rain Lan takes a taxi because she doesn’t want to get wet.',why:'The text says a taxi is more expensive “nhưng chị không bị ướt” – but she does not get wet (she would get wet walking to and from the stations).',no:{1:'The opposite: “Đi taxi đắt hơn nhiều” – a taxi is much more expensive.',2:'The text does not say the train stops in the rain.',3:'Speed is not mentioned for the taxi.'}}]},
+ {id:'C',lvl:'B1',t:'Mark đi lại ở Sài Gòn',tEn:'Getting around Saigon',
+  vi:['Mark là người Úc. Anh ấy đã sống ở Thành phố Hồ Chí Minh được hai năm. Khi mới đến, Mark rất ngạc nhiên vì trên đường có quá nhiều xe máy. Anh ấy không dám đi qua đường, vì xe máy đi từ mọi phía.',
+   'Lúc đầu, Mark thường đi Grab vì vừa tiện vừa rẻ. Chỉ cần mở ứng dụng trên điện thoại, vài phút sau là có xe đến đón. Tuy nhiên, Mark nhận ra rằng nếu ngày nào cũng đi Grab thì chi phí một tháng không hề nhỏ.',
+   'Vì vậy, sau sáu tháng, Mark quyết định học lái xe máy. Bây giờ anh ấy tự đi xe máy đi làm. Anh ấy nói lái xe máy ở Việt Nam khó hơn ở Úc nhiều, nhưng cũng rất thú vị. Điều quan trọng nhất là phải luôn đội mũ bảo hiểm và đi chậm.',
+   'Cuối tuần, Mark thích đi tuyến metro số 1 từ Bến Thành đến Suối Tiên. Theo anh ấy, metro nhanh, sạch và hiện đại hơn anh ấy nghĩ. Mark hy vọng thành phố sẽ có thêm nhiều tuyến metro để người dân bớt phụ thuộc vào xe máy.'],
+  en:['Mark is Australian. He has lived in Ho Chi Minh City for two years. When he first arrived, Mark was very surprised because there were so many motorbikes on the roads. He did not dare to cross the street, because motorbikes came from every direction.',
+   'At first, Mark usually rode with Grab because it was both convenient and cheap. You only need to open the app on your phone, and a few minutes later a driver comes to pick you up. However, Mark realised that if he took Grab every day, the cost for a month was not small at all.',
+   'So after six months, Mark decided to learn to ride a motorbike. Now he rides his own motorbike to work. He says riding a motorbike in Vietnam is much harder than in Australia, but also very interesting. The most important thing is to always wear a helmet and go slowly.',
+   'At the weekend, Mark likes to take metro line 1 from Bến Thành to Suối Tiên. In his opinion, the metro is faster, cleaner and more modern than he thought. Mark hopes the city will have many more metro lines so that people depend less on motorbikes.'],
+  q:[
+   {q:'Khi mới đến, vì sao Mark không dám đi qua đường?',o:['Vì xe máy đi từ mọi phía.','Vì đường quá rộng.','Vì không có đèn giao thông.','Vì anh ấy không biết đường.'],a:0,full:'Khi mới đến, Mark không dám đi qua đường vì xe máy đi từ mọi phía.',en:'When he first arrived, Mark didn’t dare to cross the street because motorbikes came from every direction.',why:'The text gives the reason with “vì”: “vì xe máy đi từ mọi phía”.',no:{1:'The width of the road is not mentioned.',2:'Traffic lights are not mentioned.',3:'Not knowing the way is a different problem; the text is about crossing the street.'}},
+   {q:'Lúc đầu, vì sao Mark thường đi Grab?',o:['Vì vừa tiện vừa rẻ.','Vì không có xe buýt.','Vì bạn của anh ấy là tài xế Grab.','Vì Grab nhanh hơn metro.'],a:0,full:'Lúc đầu, Mark thường đi Grab vì vừa tiện vừa rẻ.',en:'At first, Mark usually took Grab because it was both convenient and cheap.',why:'“vừa … vừa …” = both … and … : Grab was convenient and cheap.',no:{1:'The text does not say there are no buses.',2:'Nothing is said about his friends.',3:'Grab and the metro are never compared for speed.'}},
+   {q:'Vì sao Mark quyết định học lái xe máy?',o:['Vì đi Grab mỗi ngày thì tốn nhiều tiền.','Vì anh ấy thích đi nhanh.','Vì công ty bắt anh ấy học.','Vì metro không chạy vào cuối tuần.'],a:0,full:'Mark quyết định học lái xe máy vì đi Grab mỗi ngày thì tốn nhiều tiền.',en:'Mark decided to learn to ride a motorbike because taking Grab every day cost a lot.',why:'“chi phí một tháng không hề nhỏ” (the monthly cost is not small at all), “vì vậy” (so) he decided to learn.',no:{1:'The text says the opposite: it is important to go slowly (đi chậm).',2:'His company is not mentioned.',3:'He takes the metro at the weekend, so it does run then.'}},
+   {q:'Theo Mark, khi lái xe máy ở Việt Nam, điều gì quan trọng nhất?',o:['Luôn đội mũ bảo hiểm và đi chậm.','Đi thật nhanh.','Bấm còi thật nhiều.','Chỉ đi vào ban đêm.'],a:0,full:'Theo Mark, điều quan trọng nhất là luôn đội mũ bảo hiểm và đi chậm.',en:'According to Mark, the most important thing is to always wear a helmet and go slowly.',why:'“Điều quan trọng nhất là phải luôn đội mũ bảo hiểm và đi chậm.”',no:{1:'The text says go slowly (đi chậm), not fast.',2:'Using the horn is not mentioned.',3:'Riding only at night is not mentioned.'}},
+   {q:'Trong câu cuối, “bớt phụ thuộc vào xe máy” nghĩa là gì?',o:['Ít cần đến xe máy hơn','Thích xe máy hơn','Mua nhiều xe máy hơn','Lái xe máy giỏi hơn'],a:0,full:'“Bớt phụ thuộc vào xe máy” nghĩa là ít cần đến xe máy hơn.',en:'“To depend less on motorbikes” means to need motorbikes less.',why:'bớt = less, reduce; phụ thuộc vào = to depend on. With more metro lines, people need their motorbikes less.',no:{1:'thích hơn = to like more – the opposite idea.',2:'mua nhiều hơn = to buy more – the opposite idea.',3:'lái giỏi hơn = to ride better – not about depending.'}}]}
+];
+const GLOSS={'anh':'older brother; you / he (young man)','chị':'older sister; you / she (young woman)','anh ấy':'he','chị ấy':'she','là':'to be','làm việc':'to work','làm':'to do; to work','ở':'at, in; to live','một':'one, a','công ty':'company','gần':'near','nhà':'house, home','thường':'usually','đi làm':'to go to work','bằng':'by (means of)','xe máy':'motorbike','vì':'because','chỉ':'only','mất':'to take (time)','phút':'minute','vào':'in, at (time); into','cuối tuần':'weekend','vào cuối tuần':'at the weekend','đi chợ':'to go to the market','mua':'to buy','đồ ăn':'food','xe đạp':'bicycle','chợ':'market','rất':'very','khoảng':'about, around','mét':'metre','mỗi năm':'every year','về quê':'to go back to one’s hometown','quê':'hometown','hai':'two','lần':'time(s)','hai lần':'twice','từ':'from; since','đến':'to; to arrive','cây số':'kilometre','tàu hỏa':'train','đi tàu hỏa':'to take the train','đi tàu':'to take the train','ngồi':'to sit','ngồi tàu':'to ride on a train','tàu':'train','thoải mái':'comfortable','có thể':'can, to be able to','ngắm cảnh':'to enjoy the view','tiếng':'hour','năm':'year; five',
+ 'nhân viên văn phòng':'office worker','nhân viên':'employee, staff','văn phòng':'office','quận':'district','còn':'while, whereas','trước đây':'before, in the past','nhưng':'but','giờ cao điểm':'rush hour','đường':'road, street','đông':'crowded','hay':'often; or','bị tắc đường':'to be stuck in traffic','tắc đường':'traffic jam','nên':'so, therefore','gần một tiếng':'nearly an hour','năm ngoái':'last year','từ năm ngoái':'since last year','bắt đầu':'to begin, to start','tàu điện trên cao':'elevated metro (train on a viaduct)','đi tàu điện trên cao':'to take the elevated metro','tàu điện':'electric train, metro','mỗi sáng':'every morning','đi bộ':'to walk','ga':'station','rồi':'then','thêm':'more, another','sạch sẽ':'clean','mát':'cool','không':'not, no','đọc sách':'to read (books)','hoặc':'or','nghe nhạc':'to listen to music','trên':'on','tuy nhiên':'however','những hôm':'on days when','trời mưa to':'it rains heavily','mưa to':'heavy rain','vẫn':'still','phải':'must, have to','đi taxi':'to take a taxi','đắt hơn':'more expensive','đắt':'expensive','nhiều':'much, a lot, many','nghìn':'thousand','đồng':'dong (Vietnamese money)','bị ướt':'to get wet','mười':'ten','sáng':'morning',
+ 'người úc':'Australian (person)','úc':'Australia','đã':'(past marker)','sống':'to live','được hai năm':'for two years (so far)','khi mới đến':'when (he) first arrived','khi':'when','mới đến':'just arrived','ngạc nhiên':'surprised','trên đường':'on the road','có':'there is / are; to have','quá nhiều':'too many, too much','dám':'to dare','đi qua đường':'to cross the street','đi từ mọi phía':'to come from every direction','mọi phía':'every direction','lúc đầu':'at first','đi grab':'to ride with Grab','vừa tiện vừa rẻ':'both convenient and cheap','tiện':'convenient','rẻ':'cheap','chỉ cần':'you only need to','mở':'to open','ứng dụng':'app','điện thoại':'phone','vài phút sau':'a few minutes later','là có xe đến đón':'and a driver comes to pick you up','xe':'vehicle','đón':'to pick up','nhận ra rằng':'to realise that','nhận ra':'to realise','nếu':'if','thì':'then','ngày nào cũng':'every (single) day','chi phí':'cost, expense','một tháng':'one month','không hề nhỏ':'not small at all','vì vậy':'so, therefore','sau':'after','sáu tháng':'six months','quyết định':'to decide','học lái xe máy':'to learn to ride a motorbike','học':'to learn, to study','lái':'to drive, to ride','lái xe máy':'to ride a motorbike','bây giờ':'now','tự':'by oneself','nói':'to say','khó hơn':'more difficult','cũng':'also','thú vị':'interesting','điều quan trọng nhất':'the most important thing','luôn':'always','đội mũ bảo hiểm':'to wear a helmet','mũ bảo hiểm':'helmet','đi chậm':'to go slowly','thích':'to like','tuyến metro số 1':'metro line 1','tuyến':'line, route','theo anh ấy':'according to him','nhanh':'fast','sạch':'clean','hiện đại':'modern','hơn anh ấy nghĩ':'than he thought','nghĩ':'to think','hy vọng':'to hope','thành phố':'city','sẽ':'will','thêm nhiều':'many more','để':'so that, in order to','người dân':'people, residents','bớt phụ thuộc vào':'to depend less on','phụ thuộc vào':'to depend on','và':'and','đi':'to go',
+ 'hà nội':'Hanoi (the capital)','huế':'Huế (a city in central Vietnam)','hà đông':'Hà Đông (a district of Hanoi)','đống đa':'Đống Đa (a district of Hanoi)','cát linh':'Cát Linh (a metro station in Hanoi)','thành phố hồ chí minh':'Ho Chi Minh City','việt nam':'Vietnam','bến thành':'Bến Thành (central Saigon)','suối tiên':'Suối Tiên (a place in Thủ Đức)','sài gòn':'Saigon (Ho Chi Minh City)','metro':'metro, subway'};
+const GMAX=Math.max(...Object.keys(GLOSS).map(k=>k.split(' ').length));
+function glossify(text){
+ const tk=text.match(/[\p{L}\p{N}]+|[^\p{L}\p{N}]+/gu)||[];let out='',i=0;
+ while(i<tk.length){
+  if(!/[\p{L}]/u.test(tk[i])){out+=esc(tk[i]);i++;continue}
+  let hit=null;
+  for(let n=GMAX;n>=1&&!hit;n--){const idx=[];let j=i;while(idx.length<n&&j<tk.length){if(/[\p{L}\p{N}]/u.test(tk[j]))idx.push(j);else if(tk[j]!==' ')break;j++}
+   if(idx.length<n)continue;const key=idx.map(k=>tk[k].toLowerCase()).join(' ');if(GLOSS[key])hit={end:idx[n-1],key}}
+  if(hit){const s=tk.slice(i,hit.end+1).join('');out+=`<span class="gw" tabindex="0" role="button" data-k="${esc(hit.key)}">${esc(s)}</span>`;i=hit.end+1}
+  else{out+=esc(tk[i]);i++}
+ }
+ return out;
+}
+(function(){
+ const r=document.getElementById('reading');
+ r.innerHTML=`<div class="sub-tabs rtabs">${READS.map(x=>`<button data-r="${x.id}" aria-pressed="false">Bài ${x.id}<br><small style="font-weight:500">${esc(x.t)}</small></button>`).join('')}</div><div class="rbody"></div>`;
+ const body=r.querySelector('.rbody');
+ const showR=id=>{
+  const R=READS.find(x=>x.id===id),sb=scoreBox();r.querySelectorAll('.rtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===id));
+  body.innerHTML=`<div class="box rbox"><h3 style="font-size:24px">Bài ${R.id}: ${esc(R.t)}</h3><div class="hint" style="font-size:14px;margin-bottom:10px">${esc(R.tEn)} · Tap a dotted word to see its meaning.</div><div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="btn sm ico" data-say="${esc(R.vi.join(' '))}">${SPK} Listen</button><button class="btn sm trb">Show English</button></div><div class="passage">${R.vi.map((p,i)=>`<p>${glossify(p)}</p><div class="en">${esc(R.en[i])}</div>`).join('')}</div><div class="gpop" hidden role="dialog"><button class="say gps" aria-label="Listen">${SPK}</button><div><b class="gpw"></b><span class="gpe"></span></div><button class="gpx" aria-label="Close">×</button></div></div><h3 class="ex-h">Câu hỏi · Questions</h3>`;
+  body.querySelector('.trb').onclick=e=>{const p=body.querySelector('.passage');p.classList.toggle('tr');e.target.textContent=p.classList.contains('tr')?'Hide English':'Show English'};
+  const list=document.createElement('div');list.className='qlist';R.q.forEach((q,i)=>list.appendChild(mcq(q,i+1,sb)));body.append(sb.el,list);
+  const box=body.querySelector('.rbox'),pop=box.querySelector('.gpop');
+  const open=w=>{box.querySelectorAll('.gw.on').forEach(x=>x.classList.remove('on'));w.classList.add('on');const k=w.dataset.k;pop.querySelector('.gpw').textContent=w.textContent;pop.querySelector('.gpe').textContent=GLOSS[k];pop.querySelector('.gps').dataset.say=w.textContent;pop.hidden=false;
+   const br=box.getBoundingClientRect(),wr=w.getBoundingClientRect();const pw=pop.offsetWidth;let x=wr.left-br.left+wr.width/2-pw/2;x=Math.max(8,Math.min(br.width-pw-8,x));pop.style.left=x+'px';pop.style.top=(wr.bottom-br.top+8)+'px'};
+  box.addEventListener('click',e=>{const w=e.target.closest('.gw');if(w){open(w);return}if(e.target.closest('.gpx')||!e.target.closest('.gpop')){pop.hidden=true;box.querySelectorAll('.gw.on').forEach(x=>x.classList.remove('on'))}});
+  box.addEventListener('keydown',e=>{const w=e.target.closest('.gw');if(w&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(w)}if(e.key==='Escape')pop.hidden=true});
+ };
+ r.querySelector('.rtabs').onclick=e=>{const b=e.target.closest('button');if(b)showR(b.dataset.r)};
+ showR('A');
+})();
+
+// talk
+(function(){
+ const r=document.getElementById('talk'),list=document.createElement('div');list.className='qlist';
+ const VEH=/bằng|đi bộ|xe|tàu|máy bay|phà|thuyền|taxi|ô tô/i,CHK={veh:[VEH,'Remember “bằng + vehicle” (or “đi bộ”).'],dist:[/\d|cây số|mét|km|gần|xa/i,'Give a distance: khoảng + number + cây số / mét.'],time:[/phút|tiếng|giờ|\d/i,'Give a time: mất khoảng + number + phút / tiếng.'],vi:[/vì/i,'Add a reason with “vì” (because).']};
+ TALK.forEach((t,i)=>{const b=document.createElement('div');b.className='box q';
+  b.innerHTML=`<div class="qn">Question ${i+1}</div><div class="qt" style="display:flex;gap:8px;align-items:center">${sayBtn(t.q)}<span>${esc(t.q)}</span></div><div class="hint" style="margin-top:-6px">${esc(t.en)}</div><textarea aria-label="Your answer" placeholder="Viết câu trả lời của bạn…"></textarea><div class="qa"><button class="btn pri chk">Check</button></div><div class="fb" role="status"></div>`;
+  b.querySelector('.chk').onclick=()=>{const v=b.querySelector('textarea').value.trim(),fb=b.querySelector('.fb');
+   if(!v){fb.className='fb on no';fb.innerHTML='<p>Write your answer first.</p>';return}
+   const [re,tip]=CHK[t.need],ok=re.test(v);
+   fb.className='fb on '+(ok?'ok':'no');
+   fb.innerHTML=`<p><span class="lab">Your answer:</span> ${esc(v)}</p>${ok?'':`<p><span class="lab">Check this:</span> ${esc(tip)}</p>`}<p class="lab" style="margin-top:10px">Sample answer:</p><div class="full" style="display:flex;gap:8px;align-items:center">${sayBtn(t.s)}<span>${esc(t.s)}</span></div><div class="tr">${esc(t.sEn)}</div><p><span class="lab">Explanation:</span> ${esc(t.why)}</p><p class="hint">Your teacher can check your own sentence with you – there are many correct answers.</p>`};
+  list.appendChild(b)});
+ r.appendChild(list);
+})();
+
+show(location.hash.slice(1)||'words');
+
+}
+</script>
+</body>
+</html>
